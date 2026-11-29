@@ -2834,3 +2834,74 @@ function leSyncSheet(){
   leSyncSheet();
 })();
 
+/* ---------- Shipping-date banner (shown on every page that loads store.js) ----------
+   Next shipping date: change ONLY the text below, then re-upload store.js.
+   It updates the top banner on every page and the notice box on checkout.
+   The banner and all "shipping date" wording switch themselves off ON the date
+   below (LE_SHIP_ISO, YYYY-MM-DD) and everything goes back to "within 48 hrs".
+   Next time: change BOTH LE_SHIP_DATE and LE_SHIP_ISO. */
+const LE_SHIP_DATE = "9th December";
+const LE_SHIP_ISO  = "2026-12-09";
+const LE_SHIP_ACTIVE = (function(){
+  if(!LE_SHIP_DATE) return false;
+  if(!LE_SHIP_ISO) return true;
+  const n = new Date(), p = x => String(x).padStart(2, "0");
+  const today = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+  return today < LE_SHIP_ISO;   /* on the shipping date itself, back to normal */
+})();
+const LE_DISPATCH_PHRASE = LE_SHIP_ACTIVE ? "dispatched on " + LE_SHIP_DATE : "dispatched within 48 hrs";
+
+/* Ledger line + About-page sentence: shipping date while active, otherwise 48 hrs. */
+(function leShipText(){
+  const led = document.getElementById("leLedgerShip");
+  if(led){
+    const dt = led.parentElement && led.parentElement.querySelector("dt");
+    if(LE_SHIP_ACTIVE){ if(dt) dt.textContent = "Next shipping date"; led.innerHTML = ""; led.textContent = LE_SHIP_DATE.toUpperCase(); }
+    else { if(dt) dt.textContent = "Dispatch window"; led.textContent = "< 48 HRS"; }
+  }
+  const ab = document.getElementById("leAboutShip");
+  if(ab) ab.textContent = LE_SHIP_ACTIVE ? "shipped on our next shipping date" : "shipped within 48 hours";
+})();
+
+(function leShipBanner(){
+  if(!LE_SHIP_ACTIVE) return;
+  const css = document.createElement("style");
+  css.textContent = `
+    .le-shipbanner{background:#2E221D; color:#FFE9A8; text-align:center; padding:14px 16px;
+      border-bottom:4px solid #E8B93C; font-family:'Source Serif 4', serif; line-height:1.35; position:relative; z-index:30;}
+    .le-shipbanner .le-sb-main{display:block; font-family:'Fraunces', serif; font-weight:600;
+      font-size:1.2rem; letter-spacing:0.04em; text-transform:uppercase;}
+    .le-shipbanner .le-sb-main b{color:#FFFFFF; background:#9C5644; padding:2px 10px; border-radius:3px; margin-left:4px; white-space:nowrap;}
+    .le-shipbanner .le-sb-sub{display:block; margin-top:4px; font-size:0.95rem; color:#F5E3C0;}
+    .le-shipnote{display:flex; align-items:center; gap:14px; margin:0 0 22px; padding:18px 20px;
+      background:#FFF1C9; border:2px solid #E8B93C; border-left:10px solid #9C5644; border-radius:4px;
+      color:#46362F; box-shadow:0 3px 12px rgba(156,86,68,0.18);}
+    .le-shipnote .le-sn-icon{font-size:2rem; line-height:1;}
+    .le-shipnote strong{display:block; font-family:'Fraunces', serif; font-size:1.25rem; color:#9C5644; letter-spacing:0.02em; text-transform:uppercase;}
+    .le-shipnote span.le-sn-txt{display:block; font-size:1rem; margin-top:3px;}
+    @media(max-width:600px){
+      .le-shipbanner .le-sb-main{font-size:1rem;}
+      .le-shipnote{padding:14px; gap:10px;}
+      .le-shipnote strong{font-size:1.05rem;}
+    }`;
+  document.head.appendChild(css);
+
+  const bar = document.createElement("div");
+  bar.className = "le-shipbanner";
+  bar.setAttribute("role", "status");
+  bar.innerHTML = '<span class="le-sb-main">\uD83D\uDE9A Next shipping date: <b></b></span>' +
+                  '<span class="le-sb-sub">Orders placed now will be dispatched on <span class="le-sb-date"></span></span>';
+  bar.querySelector("b").textContent = LE_SHIP_DATE;
+  bar.querySelector(".le-sb-date").textContent = LE_SHIP_DATE;
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  /* Any element with id="leShipNote" (checkout page) gets the bigger notice box. */
+  const slot = document.getElementById("leShipNote");
+  if(slot){
+    slot.className = "le-shipnote";
+    slot.innerHTML = '<span class="le-sn-icon">\uD83D\uDE9A</span><div><strong>Next shipping date: <span class="le-sn-date"></span></strong>' +
+                     '<span class="le-sn-txt">Orders placed now will be dispatched on <b class="le-sn-date2"></b>. Thank you for your patience!</span></div>';
+    slot.querySelector(".le-sn-date").textContent = LE_SHIP_DATE;
+    slot.querySelector(".le-sn-date2").textContent = LE_SHIP_DATE;
+  }
+})();

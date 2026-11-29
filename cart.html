@@ -464,8 +464,8 @@ function render(){
   document.getElementById("subtotalVal").textContent = currency(st);
   document.getElementById("shippingVal").textContent = shipping === 0 ? "Free" : currency(shipping);
   document.getElementById("shipNote").textContent = qualifiesFreeShip
-    ? `${leCartHasPartial() ? "Free shipping — included with your partial bottle" : `Free shipping unlocked — ${FREE_SHIP_QTY}+ decants in your cart`} · dispatched within 48 hrs`
-    : `Free shipping on orders of ${FREE_SHIP_QTY}+ decants · otherwise ${currency(zone.flat)} to ${zone.label} · dispatched within 48 hrs`;
+    ? `${leCartHasPartial() ? "Free shipping — included with your partial bottle" : `Free shipping unlocked — ${FREE_SHIP_QTY}+ decants in your cart`} · ${LE_DISPATCH_PHRASE}`
+    : `Free shipping on orders of ${FREE_SHIP_QTY}+ decants · otherwise ${currency(zone.flat)} to ${zone.label} · ${LE_DISPATCH_PHRASE}`;
 
   const pinDone = /^[1-9][0-9]{5}$/.test(currentPin);
   document.getElementById("shipToLabel").textContent = pinDone ? `Shipping to · ${zone.label}` : "Shipping to · enter PIN for exact";
