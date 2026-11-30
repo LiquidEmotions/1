@@ -2865,6 +2865,8 @@ const LE_DISPATCH_PHRASE = LE_SHIP_ACTIVE ? "dispatched on " + LE_SHIP_DATE : "d
 
 (function leShipBanner(){
   if(!LE_SHIP_ACTIVE) return;
+  /* Skip when there is no real page (the server prices orders by running this file in a sandbox with no document.head). */
+  if(typeof document === "undefined" || !document.head || !document.body || !document.body.insertBefore) return;
   const css = document.createElement("style");
   css.textContent = `
     .le-shipbanner{background:#2E221D; color:#FFE9A8; text-align:center; padding:14px 16px;
