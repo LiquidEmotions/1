@@ -558,6 +558,8 @@
   .chip-size{font-size:1rem; font-weight:700; line-height:1;}
   .chip-unit{font-size:0.62rem; font-weight:500; line-height:1; margin-top:-1px; opacity:.8;}
   .chip-price{font-size:0.78rem; font-weight:500; color:var(--amber-bright); white-space:nowrap; letter-spacing:0;}
+  .chip-perml{font-size:0.6rem; font-weight:400; line-height:1; color:var(--parchment-dim); white-space:nowrap; letter-spacing:0; opacity:.85;}
+  .size-chip.active .chip-perml{color:var(--ink); opacity:.8;}
   .size-chip:hover{color:var(--parchment); border-color:var(--amber-bright);}
   .size-chip.active{background:var(--amber-bright); border-color:var(--amber-bright); color:var(--ink);}
   .size-chip.active .chip-price{color:var(--ink);}
@@ -1256,10 +1258,12 @@ function currency(n){
 function chipHTML(f, s){
   const unavailable = leIsSoldOut(f.id, s);
   const price = unavailable ? leUnavailableLabel(f.id, s, true) : `<span class="cur">₹</span>${f.prices[s]}`;
+  const perMl = unavailable ? "" : lePerMl(s, f.prices[s]);
+  const perMlHTML = perMl ? `<span class="chip-perml">${perMl}</span>` : "";
   if(leIsPartial(s)){
-    return `<button type="button" class="size-chip partial${unavailable ? " sold" : ""}" data-size="${s}"><span class="chip-tag">${f.partials && f.partials[s] && f.partials[s].tester ? "Tester partial" : "Partial"}</span><span class="chip-size">${parseInt(s, 10)}</span><span class="chip-unit">ml</span><span class="chip-price">${price}</span><i class="chip-dot"></i></button>`;
+    return `<button type="button" class="size-chip partial${unavailable ? " sold" : ""}" data-size="${s}"><span class="chip-tag">${f.partials && f.partials[s] && f.partials[s].tester ? "Tester partial" : "Partial"}</span><span class="chip-size">${parseInt(s, 10)}</span><span class="chip-unit">ml</span><span class="chip-price">${price}</span>${perMlHTML}<i class="chip-dot"></i></button>`;
   }
-  return `<button type="button" class="size-chip${unavailable ? " sold" : ""}" data-size="${s}"><span class="chip-size">${s.replace("ml","")}</span><span class="chip-unit">ml</span><span class="chip-price">${price}</span><i class="chip-dot"></i></button>`;
+  return `<button type="button" class="size-chip${unavailable ? " sold" : ""}" data-size="${s}"><span class="chip-size">${s.replace("ml","")}</span><span class="chip-unit">ml</span><span class="chip-price">${price}</span>${perMlHTML}<i class="chip-dot"></i></button>`;
 }
 
 function cardHTML(f){

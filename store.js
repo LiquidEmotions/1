@@ -1593,6 +1593,14 @@ const LE_MAX_QTY       = 10;   // soft per-line stock cap
    f.prices under a key made of the ml left plus "-P" (e.g. "80ml-P"), so the cart,
    checkout and the server price check treat them like any other priced size.
    Keep leIsPartial in step with api/_pricing.js. */
+/* Per-ml price, e.g. "₹36/ml". size can be "10ml" or a partial like "12ml-P". Returns "" when it can't be worked out. */
+function lePerMl(size, price){
+  const ml = parseInt(String(size || ""), 10), p = Number(price);
+  if(!ml || !isFinite(p) || p <= 0) return "";
+  const v = p / ml;
+  return "\u20B9" + (v >= 10 ? Math.round(v) : (Math.round(v * 10) / 10)) + "/ml";
+}
+
 function leIsPartial(size){ return /-P$/.test(String(size || "")); }
 /* A partial can also be a tester (flag from the sheet's "Tester" column). */
 function leIsTesterPartial(id, size){
