@@ -2907,3 +2907,69 @@ const LE_DISPATCH_PHRASE = LE_SHIP_ACTIVE ? "dispatched on " + LE_SHIP_DATE : "d
     slot.querySelector(".le-sn-date2").textContent = LE_SHIP_DATE;
   }
 })();
+
+/* ---------- "Coming soon" site-wide banner (shown on every page that loads store.js) ----------
+   A slim strip that sits under the shipping-date banner. Edit ONLY the lines below, then re-upload store.js.
+   - LE_SOON_TEXT : the message. Set it to "" to switch the banner off.
+   - LE_SOON_SUB  : the smaller line under it ("" to hide it).
+   - LE_SOON_UNTIL: optional last day to show it (YYYY-MM-DD); it switches itself off on that date.
+                    Leave "" to keep it up until you clear LE_SOON_TEXT.
+   Visitors can close it; it stays closed for the rest of that visit. */
+const LE_SOON_TEXT  = "New fragrances landing soon";
+const LE_SOON_SUB   = "Join our WhatsApp community to hear first";
+const LE_SOON_UNTIL = "";
+const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
+
+(function leSoonBanner(){
+  if(!LE_SOON_TEXT) return;
+  /* Skip when there is no real page (the server prices orders by running this file in a sandbox with no document.head). */
+  if(typeof document === "undefined" || !document.head || !document.body || !document.body.insertBefore) return;
+  if(LE_SOON_UNTIL){
+    const n = new Date(), p = x => String(x).padStart(2, "0");
+    const today = n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+    if(today >= LE_SOON_UNTIL) return;
+  }
+  try{ if(sessionStorage.getItem("le_soon_closed") === "1") return; }catch(e){}
+
+  const css = document.createElement("style");
+  css.textContent = `
+    .le-soonbanner{display:flex; align-items:center; justify-content:center; gap:12px; position:relative; z-index:30;
+      background:#E6CFCB; color:#46362F; padding:9px 44px 9px 16px; border-bottom:1px solid #A48D84;
+      font-family:'Source Serif 4', serif; font-size:0.95rem; line-height:1.35; text-align:center;}
+    .le-soonbanner .le-so-main{font-family:'Fraunces', serif; font-weight:600; letter-spacing:0.02em;}
+    .le-soonbanner a{color:#9C5644; font-weight:600; text-decoration:underline; text-underline-offset:3px;}
+    .le-soonbanner a:hover, .le-soonbanner a:focus-visible{color:#46362F;}
+    .le-soonbanner .le-so-x{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:32px; height:32px;
+      border:0; background:transparent; color:#46362F; font-size:1.3rem; line-height:1; cursor:pointer; border-radius:50%;}
+    .le-soonbanner .le-so-x:hover, .le-soonbanner .le-so-x:focus-visible{background:rgba(70,54,47,0.12);}
+    @media(max-width:600px){
+      .le-soonbanner{flex-direction:column; gap:2px; font-size:0.88rem; padding:8px 40px 8px 12px;}
+    }`;
+  document.head.appendChild(css);
+
+  const bar = document.createElement("div");
+  bar.className = "le-soonbanner";
+  bar.setAttribute("role", "status");
+  const main = document.createElement("span");
+  main.className = "le-so-main";
+  main.textContent = LE_SOON_TEXT;
+  bar.appendChild(main);
+  if(LE_SOON_SUB){
+    const sub = document.createElement(LE_SOON_LINK ? "a" : "span");
+    sub.textContent = LE_SOON_SUB;
+    if(LE_SOON_LINK){ sub.href = LE_SOON_LINK; sub.target = "_blank"; sub.rel = "noopener"; }
+    bar.appendChild(sub);
+  }
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "le-so-x"; x.setAttribute("aria-label", "Close banner"); x.textContent = "\u00D7";
+  x.addEventListener("click", function(){
+    try{ sessionStorage.setItem("le_soon_closed", "1"); }catch(e){}
+    bar.remove();
+  });
+  bar.appendChild(x);
+
+  /* Sit directly under the shipping-date banner when it is showing, otherwise at the very top. */
+  const ship = document.querySelector(".le-shipbanner");
+  if(ship && ship.parentNode) ship.parentNode.insertBefore(bar, ship.nextSibling);
+  else document.body.insertBefore(bar, document.body.firstChild);
+})();

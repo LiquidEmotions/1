@@ -1112,6 +1112,7 @@
       <div class="sort-new-row">
         <button class="pill-tab new-filter-toggle" id="newFilterToggle" type="button">✨ New</button>
         <button class="pill-tab new-filter-toggle" id="partialFilterToggle" type="button">◐ Partials</button>
+        <button class="pill-tab new-filter-toggle" id="soonFilterToggle" type="button">⏳ Coming soon</button>
         <select class="sort-select" id="sortSelect">
           <option value="default">Sort: A to Z</option>
           <option value="price-asc">Price: Low to High</option>
@@ -1487,6 +1488,8 @@ const newFilterToggle = document.getElementById("newFilterToggle");
 let newFilterActive = false;
 const partialFilterToggle = document.getElementById("partialFilterToggle");
 let partialFilterActive = false;
+const soonFilterToggle = document.getElementById("soonFilterToggle");
+let soonFilterActive = false;
 /* A perfume has a partial bottle you can still buy (not sold out or reserved). */
 function hasAvailablePartial(f){
   return Object.keys(f.prices || {}).some(sz => leIsPartial(sz) && !leIsSoldOut(f.id, sz));
@@ -1512,7 +1515,8 @@ function renderBrandAccordion(){
     const matchesSeason = activeSeason === "All" || (f.season || []).includes(activeSeason);
     const matchesNew = !newFilterActive || f.isNew || f.comingSoon;
     const matchesPartial = !partialFilterActive || hasAvailablePartial(f);
-    return matchesSearch && matchesGender && matchesSeason && matchesNew && matchesPartial;
+    const matchesSoon = !soonFilterActive || !!f.comingSoon;
+    return matchesSearch && matchesGender && matchesSeason && matchesNew && matchesPartial && matchesSoon;
   });
 
   const houses = [...new Set(filtered.map(f => f.house))].sort((a, b) => a.localeCompare(b));
@@ -1520,12 +1524,15 @@ function renderBrandAccordion(){
 
   /* Auto-expand every matching brand whenever a filter or search is active. */
   const filtersOn = activeCategory !== "All" || activeGender !== "All" ||
-    activeSeason !== "All" || newFilterActive || partialFilterActive || !!searchTerm || !!pinnedId;
+    activeSeason !== "All" || newFilterActive || partialFilterActive || soonFilterActive || !!searchTerm || !!pinnedId;
   const autoOpen = filtersOn;
 
   updateResetBtn();
   catalogueHeading.textContent = activeCategory !== "All" ? activeCategory : "The current catalogue";
   catalogueCount.textContent = `${filtered.length} Perfume${filtered.length === 1 ? "" : "s"} to choose from`;
+  noResults.textContent = (soonFilterActive && filtered.length === 0 && !searchTerm)
+    ? "Nothing is coming soon right now. Join our WhatsApp community to hear about new arrivals first."
+    : "No fragrances match your search.";
   noResults.style.display = filtered.length === 0 ? "block" : "none";
 
   brandAccordion.innerHTML = houses.map(h => {
@@ -1625,7 +1632,8 @@ function suggestPool(){
     (activeGender === "All" || f.gender === activeGender) &&
     (activeSeason === "All" || (f.season || []).includes(activeSeason)) &&
     (!newFilterActive || f.isNew || f.comingSoon) &&
-    (!partialFilterActive || hasAvailablePartial(f))
+    (!partialFilterActive || hasAvailablePartial(f)) &&
+    (!soonFilterActive || !!f.comingSoon)
   );
 }
 
@@ -1821,9 +1829,11 @@ sortSelect.addEventListener("change", renderBrandAccordion);
 newFilterToggle.addEventListener("click", () => {
   newFilterActive = !newFilterActive;
   newFilterToggle.classList.toggle("active", newFilterActive);
-  if(newFilterActive){            // New and Partials are mutually exclusive
+  if(newFilterActive){            // New, Partials and Coming soon are mutually exclusive
     partialFilterActive = false;
     partialFilterToggle.classList.remove("active");
+    soonFilterActive = false;
+    soonFilterToggle.classList.remove("active");
   }
   renderBrandAccordion();
   scrollToResults();
@@ -1832,9 +1842,24 @@ newFilterToggle.addEventListener("click", () => {
 partialFilterToggle.addEventListener("click", () => {
   partialFilterActive = !partialFilterActive;
   partialFilterToggle.classList.toggle("active", partialFilterActive);
-  if(partialFilterActive){        // New and Partials are mutually exclusive
+  if(partialFilterActive){        // New, Partials and Coming soon are mutually exclusive
     newFilterActive = false;
     newFilterToggle.classList.remove("active");
+    soonFilterActive = false;
+    soonFilterToggle.classList.remove("active");
+  }
+  renderBrandAccordion();
+  scrollToResults();
+});
+
+soonFilterToggle.addEventListener("click", () => {
+  soonFilterActive = !soonFilterActive;
+  soonFilterToggle.classList.toggle("active", soonFilterActive);
+  if(soonFilterActive){           // New, Partials and Coming soon are mutually exclusive
+    newFilterActive = false;
+    newFilterToggle.classList.remove("active");
+    partialFilterActive = false;
+    partialFilterToggle.classList.remove("active");
   }
   renderBrandAccordion();
   scrollToResults();
@@ -1845,7 +1870,7 @@ function updateResetBtn(){
   const btn = document.getElementById("resetFiltersBtn");
   if(!btn) return;
   const anyActive = activeCategory !== "All" || activeGender !== "All" || activeSeason !== "All" ||
-    newFilterActive || partialFilterActive || !!searchTerm || !!pinnedId || sortSelect.value !== "default";
+    newFilterActive || partialFilterActive || soonFilterActive || !!searchTerm || !!pinnedId || sortSelect.value !== "default";
   btn.hidden = !anyActive;
 }
 
@@ -1857,6 +1882,8 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   newFilterToggle.classList.remove("active");
   partialFilterActive = false;
   partialFilterToggle.classList.remove("active");
+  soonFilterActive = false;
+  soonFilterToggle.classList.remove("active");
   searchInput.value = "";
   searchTerm = "";
   pinnedId = null;
