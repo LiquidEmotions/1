@@ -2981,3 +2981,121 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
   if(ship && ship.parentNode) ship.parentNode.insertBefore(bar, ship.nextSibling);
   else document.body.insertBefore(bar, document.body.firstChild);
 })();
+
+
+/* ============================================================
+   Shared header + sticky bottom menu (phones)
+   - ONE nav per page: the header's link row doubles as the dropdown on phones
+     (no second copy of Catalogue / Sourcing / Gallery / Reviews).
+   - On phones (<= 700px) a sticky bottom bar gives one-tap access to
+     Shop, Wishlist, Cart, Gallery and WhatsApp. The header Wishlist/Cart pills and the
+     floating WhatsApp button are hidden there so nothing is shown twice.
+   - Not shown on checkout.html (keeps the payment page distraction-free).
+   Edit LE_BOTTOM_NAV_WA to change the WhatsApp message.
+   ============================================================ */
+(function leMobileChrome(){
+  if(typeof document === "undefined" || !document.head || !document.body) return;
+  if(document.getElementById("le-chrome-css")) return;
+  const LE_BOTTOM_NAV_WA = "https://wa.me/917982410620?text=Hi!%20I'd%20like%20to%20place%20a%20decant%20order.";
+  const page = (location.pathname.split("/").pop() || "index").replace(/\.html$/i, "") || "index";
+  const isCheckout = page === "checkout";
+
+  const css = document.createElement("style");
+  css.id = "le-chrome-css";
+  css.textContent = `
+    .le-bottomnav{display:none;}
+    @media (max-width:700px){
+      .hamburger-btn{display:flex !important;}
+      header .nav-right .cart-pill{display:none !important;}
+      header nav.links{
+        display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column; gap:0;
+        background:#FAF6F2; border-top:1px solid rgba(164,141,132,0.35); border-bottom:1px solid rgba(164,141,132,0.35);
+        padding:4px 20px 10px; box-shadow:0 12px 24px rgba(70,54,47,0.14); z-index:25;
+      }
+      header nav.links.open{display:flex;}
+      header nav.links a{padding:14px 0; font-size:0.95rem; border-bottom:1px solid rgba(164,141,132,0.35);}
+      header nav.links a:last-child{border-bottom:none;}
+      ${isCheckout ? "" : `
+      body{padding-bottom:calc(68px + env(safe-area-inset-bottom));}
+      .wa-float{display:none !important;}
+      .le-bottomnav{
+        display:flex; position:fixed; left:0; right:0; bottom:0; z-index:40;
+        background:rgba(250,246,242,0.97); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+        border-top:1px solid rgba(164,141,132,0.45); box-shadow:0 -4px 16px rgba(70,54,47,0.08);
+        padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+      }
+      .le-bottomnav.le-bn-hide{display:none;}
+      .le-bottomnav a{
+        flex:1 1 0; min-width:0; position:relative; display:flex; flex-direction:column; align-items:center; gap:3px;
+        padding:5px 0 3px; text-decoration:none; color:#6F5A4E;
+        font-family:'IBM Plex Mono', monospace; font-size:0.62rem; font-weight:600; letter-spacing:0.02em;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .le-bottomnav a svg{width:23px; height:23px; display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+      .le-bottomnav a.active{color:#9C5644;}
+      .le-bottomnav a.active::before{content:""; position:absolute; top:-7px; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:#9C5644;}
+      .le-bottomnav a.le-bn-wa{color:#1E9B50;}
+      .le-bn-count{
+        position:absolute; top:0; left:calc(50% + 5px); min-width:16px; height:16px; padding:0 4px; box-sizing:border-box;
+        display:flex; align-items:center; justify-content:center; border-radius:100px;
+        background:#9C5644; color:#FAF6F2; font-size:0.6rem; font-weight:700; line-height:1;
+      }
+      .le-bn-count[data-zero="1"]{display:none;}`}
+    }`;
+  document.head.appendChild(css);
+
+  /* Close the dropdown when tapping outside it or pressing Escape. */
+  document.addEventListener("click", function(e){
+    const menu = document.getElementById("mobileMenu");
+    if(!menu || !menu.classList.contains("open")) return;
+    if(e.target.closest("#mobileMenu") || e.target.closest("#hamburgerBtn")) return;
+    menu.classList.remove("open");
+    const b = document.getElementById("hamburgerBtn"); if(b) b.setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    const menu = document.getElementById("mobileMenu");
+    if(menu) menu.classList.remove("open");
+    const b = document.getElementById("hamburgerBtn"); if(b) b.setAttribute("aria-expanded", "false");
+  });
+
+  if(isCheckout) return;
+
+  const ic = {
+    shop:     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v3l1.5 2.5V19a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2V8.5L9 6z"/><path d="M7.5 12h9"/></svg>',
+    wishlist: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
+    cart:     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2 11h10.2l2-8H6.6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+    gallery:  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+    wa:       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4A8 8 0 1 1 9 18.7z"/><path d="M9.3 9.2c.2 2.2 2.4 4.6 5 5.3l1.2-1.1-1.9-1-.8.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.8-1-1.9z"/></svg>'
+  };
+  const nav = document.createElement("nav");
+  nav.className = "le-bottomnav";
+  nav.setAttribute("aria-label", "Quick navigation");
+  nav.innerHTML =
+    `<a href="${page === "index" ? "#register" : "index.html#register"}" data-p="index">${ic.shop}<span>Shop</span></a>` +
+    `<a href="wishlist.html" data-p="wishlist">${ic.wishlist}<span>Wishlist</span><b class="le-bn-count" data-wishlist-count data-zero="1">0</b></a>` +
+    `<a href="cart.html" data-p="cart">${ic.cart}<span>Cart</span><b class="le-bn-count" data-cart-count data-zero="1">0</b></a>` +
+    `<a href="gallery.html" data-p="gallery">${ic.gallery}<span>Gallery</span></a>` +
+    `<a class="le-bn-wa" href="${LE_BOTTOM_NAV_WA}" target="_blank" rel="noopener">${ic.wa}<span>WhatsApp</span></a>`;
+  const here = nav.querySelector('a[data-p="' + page + '"]');
+  if(here) here.classList.add("active");
+  document.body.appendChild(nav);
+
+  /* Hide the "0" bubbles; show a count only when there is something in the cart / wishlist. */
+  function syncCounts(){
+    nav.querySelectorAll(".le-bn-count").forEach(el => {
+      el.setAttribute("data-zero", (el.textContent || "0").trim() === "0" ? "1" : "0");
+    });
+  }
+  const mo = new MutationObserver(syncCounts);
+  nav.querySelectorAll(".le-bn-count").forEach(el => mo.observe(el, { childList:true, characterData:true, subtree:true }));
+  try{ if(typeof leUpdateCartBadges === "function") leUpdateCartBadges(); if(typeof leUpdateWishlistBadges === "function") leUpdateWishlistBadges(); }catch(e){}
+  syncCounts();
+
+  /* Hide the bar while typing so the phone keyboard never covers or pushes it. */
+  document.addEventListener("focusin", function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) nav.classList.add("le-bn-hide"); });
+  document.addEventListener("focusout", function(){ setTimeout(function(){
+    const a = document.activeElement;
+    if(!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) nav.classList.remove("le-bn-hide");
+  }, 50); });
+})();

@@ -737,7 +737,7 @@
       margin-bottom:6px;
     }
     .card-info{grid-column:1 / 3; grid-row:2; min-width:0;}
-    .new-badge{grid-column:1; grid-row:1; justify-self:start; font-size:0.66rem; padding:3px 8px;}
+    
     .wish-btn{grid-column:2; grid-row:1; justify-self:end;}
     .card-house{font-size:0.6rem;}
     .wish-btn{font-size:1.15rem;}
@@ -949,6 +949,96 @@
   @media (max-width:620px){
     .to-top{ right:18px; bottom:78px; width:42px; height:42px; }
   }
+
+  /* ---------- Consolidated filters ---------- */
+  .toolbar-row{flex-wrap:nowrap; margin-bottom:12px;}
+  .filters-btn{
+    display:inline-flex; align-items:center; gap:8px; flex-shrink:0;
+    background:var(--moss); border:1.5px solid var(--brass); color:var(--parchment);
+    padding:0 18px; font-size:0.82rem; font-weight:600; border-radius:var(--radius);
+  }
+  .filters-btn:hover, .filters-btn[aria-expanded="true"]{border-color:var(--amber-bright); background:rgba(201,140,122,0.14);}
+  .filters-badge{
+    background:var(--amber-bright); color:var(--ink); border-radius:100px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.66rem; font-weight:600; padding:1px 7px;
+  }
+  .filters-badge[hidden]{display:none;}
+  .quick-row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;}
+  .quick-row .expand-toggle-btn{height:40px; margin-left:auto; padding:0 14px;}
+  .quick-pill{
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    padding:9px 18px; font-size:0.84rem; font-weight:600; border-radius:100px;
+    border:1.5px solid var(--amber-bright); color:var(--amber-bright);
+    background:rgba(156,86,68,0.08);
+    transition:background .15s, color .15s, box-shadow .15s;
+  }
+  .quick-pill:hover{background:rgba(156,86,68,0.16);}
+  .quick-pill.active{background:var(--amber-bright); color:var(--ink); box-shadow:0 2px 10px rgba(156,86,68,0.35);}
+  .quick-partial{border-style:dashed;}
+  .quick-soon{border-color:#B8821F; color:#8A5F10; background:rgba(232,185,60,0.16);}
+  .quick-soon:hover{background:rgba(232,185,60,0.28);}
+  .quick-soon.active{background:#B8821F; border-color:#B8821F; color:#fff; box-shadow:0 2px 10px rgba(184,130,31,0.4);}
+  .q-count{
+    background:var(--amber-bright); color:var(--ink); border-radius:100px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.64rem; font-weight:600; padding:1px 7px; line-height:1.4;
+  }
+  .q-count[hidden]{display:none;}
+  .quick-pill.active .q-count{background:var(--ink); color:var(--amber-bright);}
+  .quick-soon .q-count{background:#B8821F;}
+  .quick-soon.active .q-count{background:#fff; color:#8A5F10;}
+  .filter-panel{
+    background:var(--moss); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px 16px; margin-bottom:16px;
+  }
+  .filter-panel[hidden]{display:none;}
+  .filter-panel .sub-filters{margin-bottom:16px; gap:18px 36px;}
+  .brand-select{min-width:200px; padding-top:9px; padding-bottom:9px; border-radius:100px;}
+  .filter-panel-foot{display:flex; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid var(--line); padding-top:14px;}
+  .filter-done{
+    background:var(--amber-bright); color:var(--ink); border:none; border-radius:var(--radius);
+    padding:11px 22px; font-size:0.82rem; font-weight:600;
+  }
+  .active-chips{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;}
+  .active-chips[hidden]{display:none;}
+  .active-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(201,140,122,0.18); border:1px solid var(--brass); color:var(--parchment);
+    padding:5px 11px; font-size:0.72rem; font-weight:500; border-radius:100px;
+  }
+  .active-chip:hover{border-color:var(--amber-bright);}
+  .active-chip.clear-all{background:transparent; border-style:dashed; color:var(--parchment-dim);}
+  .sub-filter-label{cursor:default;}
+
+  /* ---------- Card badges + highlights ---------- */
+  .badge-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; min-width:0;}
+  .partial-badge{
+    flex-shrink:0; display:inline-flex; align-items:center; gap:4px;
+    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:600; letter-spacing:0.06em;
+    color:var(--amber-bright); background:transparent; border:1.5px dashed var(--amber-bright);
+    padding:3px 10px; border-radius:100px; white-space:nowrap; margin-top:1px;
+  }
+  .card.is-new{border-color:var(--amber-bright); box-shadow:0 0 0 1px rgba(156,86,68,0.25);}
+  .card.coming-soon{border:1.5px dashed #B8821F;}
+  .soldout-badge.soon{background:#B8821F; color:#fff;}
+
+  @media (max-width:700px){
+    .toolbar-row{flex-direction:row; flex-wrap:wrap;}
+    .search-row{flex:1 1 100%;}
+    .filters-btn{flex:1 1 0; justify-content:center; height:46px;}
+    .toolbar-row .sort-select{flex:1 1 0; width:auto; min-width:0; height:46px; padding-top:0; padding-bottom:0;}
+    .quick-row{gap:8px;}
+    .quick-pill{padding:8px 13px; font-size:0.78rem;}
+    .quick-row .expand-toggle-btn{flex:1 1 100%; margin-left:0; width:100%; height:38px;}
+    .filter-panel{padding:16px 14px 14px;}
+    .brand-select{width:100%;}
+    .filter-done{flex:1;}
+    .filter-panel-foot{flex-direction:row-reverse;}
+    .badge-row{grid-column:1; grid-row:1; justify-self:start;}
+    .new-badge, .partial-badge, .soldout-badge{font-size:0.62rem; padding:3px 7px; letter-spacing:0.03em;}
+    /* phone: sticky bottom menu replaces the floating WhatsApp / pills, so move the other floating bits clear of it */
+    .to-top{right:14px !important; bottom:calc(138px + env(safe-area-inset-bottom)) !important;}
+    .cart-bar{left:10px; right:10px; bottom:calc(68px + env(safe-area-inset-bottom));}
+  }
 </style>
 </head>
 <body>
@@ -1057,7 +1147,7 @@
       <span>Liquid Emotions</span>
       <span class="mono">EST.2025</span>
     </a>
-    <nav class="links">
+    <nav class="links" id="mobileMenu" aria-label="Main">
       <a href="#register">The catalogue</a>
       <a href="#about">Sourcing</a>
       <a href="gallery.html">Gallery</a>
@@ -1077,12 +1167,6 @@
       </button>
     </div>
   </div>
-  <nav class="mobile-menu" id="mobileMenu">
-    <a href="#register">The catalogue</a>
-    <a href="#about">Sourcing</a>
-    <a href="gallery.html">Gallery</a>
-    <a href="gallery.html#reviews">Reviews</a>
-  </nav>
 </header>
 
 <section class="hero-compact">
@@ -1112,38 +1196,51 @@
         <ul class="search-suggest" id="searchSuggest" role="listbox" aria-label="Search suggestions" hidden></ul>
         <span class="sr-only" id="searchStatus" role="status" aria-live="polite"></span>
       </div>
-      <div class="sort-new-row">
-        <button class="pill-tab new-filter-toggle" id="newFilterToggle" type="button">✨ New</button>
-        <button class="pill-tab new-filter-toggle" id="partialFilterToggle" type="button">◐ Partials</button>
-        <button class="pill-tab new-filter-toggle" id="soonFilterToggle" type="button">⏳ Coming soon</button>
-        <select class="sort-select" id="sortSelect">
-          <option value="default">Sort: A to Z</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="name-desc">Name: Z to A</option>
-        </select>
+      <button class="filters-btn" id="filtersBtn" type="button" aria-expanded="false" aria-controls="filterPanel">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Filters</span><span class="filters-badge" id="filtersBadge" hidden>0</span>
+      </button>
+      <select class="sort-select" id="sortSelect" aria-label="Sort">
+        <option value="default">Sort: A to Z</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name-desc">Name: Z to A</option>
+      </select>
+    </div>
+
+    <div class="quick-row">
+      <button class="quick-pill quick-new" id="newFilterToggle" type="button" aria-pressed="false">✨ New<span class="q-count" id="newCount" hidden></span></button>
+      <button class="quick-pill quick-partial" id="partialFilterToggle" type="button" aria-pressed="false">◐ Partials<span class="q-count" id="partialCount" hidden></span></button>
+      <button class="quick-pill quick-soon" id="soonFilterToggle" type="button" aria-pressed="false">⏳ Coming soon<span class="q-count" id="soonCount" hidden></span></button>
+      <button class="expand-toggle-btn" id="toggleAllBrandsBtn" type="button">☰ Collapse all</button>
+    </div>
+
+    <div class="filter-panel" id="filterPanel" hidden>
+      <div class="sub-filters">
+        <div class="sub-filter-group">
+          <span class="sub-filter-label mono">Category</span>
+          <div class="pill-tabs" id="categoryTabs"></div>
+        </div>
+        <div class="sub-filter-group">
+          <span class="sub-filter-label mono">For</span>
+          <div class="pill-tabs" id="genderTabs"></div>
+        </div>
+        <div class="sub-filter-group">
+          <span class="sub-filter-label mono">Season</span>
+          <div class="pill-tabs" id="seasonTabs"></div>
+        </div>
+        <div class="sub-filter-group">
+          <label class="sub-filter-label mono" for="brandSelect">Brand</label>
+          <select class="sort-select brand-select" id="brandSelect"></select>
+        </div>
       </div>
-      <div class="brand-toggle-row">
-        <button class="expand-toggle-btn" id="collapseAllBrandsBtn" type="button">☰ Collapse All</button>
-        <button class="expand-toggle-btn" id="expandAllBrandsBtn" type="button">⊞ Expand All</button>
+      <div class="filter-panel-foot">
+        <button class="pill-tab reset-pill" id="resetFiltersBtn" type="button" hidden>↺ Reset filters</button>
+        <button class="filter-done" id="filterDoneBtn" type="button">Show perfumes</button>
       </div>
     </div>
 
-    <div class="sub-filters">
-      <div class="sub-filter-group">
-        <span class="sub-filter-label mono">Category</span>
-        <div class="pill-tabs" id="categoryTabs"></div>
-      </div>
-      <div class="sub-filter-group">
-        <span class="sub-filter-label mono">For</span>
-        <div class="pill-tabs" id="genderTabs"></div>
-      </div>
-      <div class="sub-filter-group">
-        <span class="sub-filter-label mono">Season</span>
-        <div class="pill-tabs" id="seasonTabs"></div>
-      </div>
-      <button class="pill-tab reset-pill" id="resetFiltersBtn" type="button" hidden>↺ Reset filters</button>
-    </div>
+    <div class="active-chips" id="activeChips" hidden></div>
 
     <div class="brand-accordion" id="brandAccordion"></div>
     <p class="no-results" id="noResults" style="display:none;">No fragrances match your search.</p>
@@ -1267,19 +1364,27 @@ function chipHTML(f, s){
   return `<button type="button" class="size-chip${unavailable ? " sold" : ""}" data-size="${s}"><span class="chip-size">${s.replace("ml","")}</span><span class="chip-unit">ml</span><span class="chip-price">${price}</span>${perMlHTML}<i class="chip-dot"></i></button>`;
 }
 
+function cardBadges(f){
+  if(f.soldOut) return `<div class="badge-row"><span class="soldout-badge${f.comingSoon ? " soon" : ""}">${f.comingSoon ? "Coming soon" : "Sold out"}</span></div>`;
+  const b = [];
+  if(f.isNew) b.push(`<span class="new-badge">✨ New</span>`);
+  if(hasAvailablePartial(f)) b.push(`<span class="partial-badge">◐ Partial</span>`);
+  return b.length ? `<div class="badge-row">${b.join("")}</div>` : "";
+}
+
 function cardHTML(f){
   const sizes = Object.keys(f.prices);
   const decantCount = sizes.filter(s => !leIsPartial(s)).length;
   const wishlisted = leIsWishlisted(f.id);
   return `
-  <div class="card${f.soldOut ? " sold-out" : ""}${f.comingSoon ? " coming-soon" : ""}" data-id="${f.id}" data-house="${f.house}">
+  <div class="card${f.soldOut ? " sold-out" : ""}${f.comingSoon ? " coming-soon" : ""}${f.isNew && !f.soldOut ? " is-new" : ""}" data-id="${f.id}" data-house="${f.house}">
     <div class="card-top">
       <div class="card-info">
         <div class="card-house">${f.house}</div>
         <h3 class="card-name">${f.name}</h3>
         <div class="card-dupe" style="visibility:${f.inspiredBy ? "visible" : "hidden"};">≈ ${f.inspiredBy || "placeholder"}</div>
       </div>
-      ${f.soldOut ? `<span class="soldout-badge${f.comingSoon ? " soon" : ""}">${f.comingSoon ? "Coming soon" : "Sold out"}</span>` : f.isNew ? `<span class="new-badge">✨ New</span>` : ""}
+      ${cardBadges(f)}
       <button class="wish-btn${wishlisted ? " active" : ""}" aria-label="Toggle wishlist">${wishlisted ? "♥" : "♡"}</button>
     </div>
     <div class="card-body">
@@ -1417,6 +1522,7 @@ const genders = ["All", ...new Set(FRAGRANCES.map(f => f.gender).filter(Boolean)
 const seasons = ["All", ...new Set(FRAGRANCES.flatMap(f => f.season || []))];
 let activeGender = "All";
 let activeSeason = "All";
+let activeBrand = "All";
 
 const SEASON_ICONS = {
   "Summer": "🌞", "Winter": "⛄", "Autumn": "🍁", "Fall": "🍁",
@@ -1443,6 +1549,7 @@ categoryTabsEl.addEventListener("click", (e) => {
   if(!btn) return;
   activeCategory = btn.dataset.value;
   renderPillTabs(categoryTabsEl, categories, activeCategory, CATEGORY_ICONS);
+  renderBrandSelect();
   renderBrandAccordion();
   scrollToResults();
 });
@@ -1501,15 +1608,21 @@ function hasAvailablePartial(f){
 }
 
 /* ---------- Brand accordion: every brand is its own collapsible row ---------- */
-const openBrands = new Set();
+const collapsedBrands = new Set();   // every brand starts open; this holds the ones the visitor closed
+let lastFilterSig = "";
 
 /* Bring the results into view (just under the sticky header) after a filter is picked. */
 function scrollToResults(){
+  if(filterPanel && !filterPanel.hidden) return;
   const hdr = document.querySelector("header");
   const offset = (hdr ? hdr.offsetHeight : 0) + 12;
   const y = brandAccordion.getBoundingClientRect().top + window.pageYOffset - offset;
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: Math.max(y, 0), behavior: reduced ? "auto" : "smooth" });
+}
+
+function filterSignature(){
+  return [activeCategory, activeGender, activeSeason, activeBrand, newFilterActive, partialFilterActive, soonFilterActive, searchTerm, pinnedId].join("|");
 }
 
 function renderBrandAccordion(){
@@ -1518,21 +1631,22 @@ function renderBrandAccordion(){
     const matchesSearch = fragranceMatchesSearch(f);
     const matchesGender = activeGender === "All" || f.gender === activeGender;
     const matchesSeason = activeSeason === "All" || (f.season || []).includes(activeSeason);
+    const matchesBrand = activeBrand === "All" || f.house === activeBrand;
     const matchesNew = !newFilterActive || f.isNew || f.comingSoon;
     const matchesPartial = !partialFilterActive || hasAvailablePartial(f);
     const matchesSoon = !soonFilterActive || !!f.comingSoon;
-    return matchesSearch && matchesGender && matchesSeason && matchesNew && matchesPartial && matchesSoon;
+    return matchesSearch && matchesGender && matchesSeason && matchesBrand && matchesNew && matchesPartial && matchesSoon;
   });
 
   const houses = [...new Set(filtered.map(f => f.house))].sort((a, b) => a.localeCompare(b));
   const sorter = SORTERS[sortSelect.value];
 
-  /* Auto-expand every matching brand whenever a filter or search is active. */
-  const filtersOn = activeCategory !== "All" || activeGender !== "All" ||
-    activeSeason !== "All" || newFilterActive || partialFilterActive || soonFilterActive || !!searchTerm || !!pinnedId;
-  const autoOpen = filtersOn;
+  /* Every brand opens by default. A new filter or search starts fresh (all open again). */
+  const sig = filterSignature();
+  if(sig !== lastFilterSig){ collapsedBrands.clear(); lastFilterSig = sig; }
 
   updateResetBtn();
+  updateFilterUI(filtered.length);
   catalogueHeading.textContent = activeCategory !== "All" ? activeCategory : "The current catalogue";
   catalogueCount.textContent = `${filtered.length} Perfume${filtered.length === 1 ? "" : "s"} to choose from`;
   noResults.textContent = (soonFilterActive && filtered.length === 0 && !searchTerm)
@@ -1543,7 +1657,7 @@ function renderBrandAccordion(){
   brandAccordion.innerHTML = houses.map(h => {
     const items = filtered.filter(f => f.house === h);
     const ordered = sorter ? [...items].sort(sorter) : items;
-    const isOpen = autoOpen || openBrands.has(h);
+    const isOpen = !collapsedBrands.has(h);
     return `
       <div class="brand-acc-item${isOpen ? " open" : ""}" data-house="${h}">
         <button class="brand-acc-header" data-house="${h}" type="button">
@@ -1557,6 +1671,7 @@ function renderBrandAccordion(){
   }).join("");
 
   brandAccordion.querySelectorAll(".brand-acc-grid").forEach(g => attachCardHandlers(g));
+  syncToggleAll();
 }
 
 brandAccordion.addEventListener("click", (e) => {
@@ -1565,22 +1680,27 @@ brandAccordion.addEventListener("click", (e) => {
   const item = header.closest(".brand-acc-item");
   const house = header.dataset.house;
   const isOpen = item.classList.toggle("open");
-  if(isOpen) openBrands.add(house); else openBrands.delete(house);
+  if(isOpen) collapsedBrands.delete(house); else collapsedBrands.add(house);
+  syncToggleAll();
 });
 
-const expandAllBrandsBtn = document.getElementById("expandAllBrandsBtn");
-const collapseAllBrandsBtn = document.getElementById("collapseAllBrandsBtn");
+const toggleAllBrandsBtn = document.getElementById("toggleAllBrandsBtn");
 
-expandAllBrandsBtn.addEventListener("click", () => {
-  brandAccordion.querySelectorAll(".brand-acc-item").forEach(item => {
-    item.classList.add("open");
-    openBrands.add(item.dataset.house);
+function syncToggleAll(){
+  const items = brandAccordion.querySelectorAll(".brand-acc-item");
+  const anyOpen = [...items].some(i => i.classList.contains("open"));
+  toggleAllBrandsBtn.textContent = anyOpen ? "☰ Collapse all" : "⊞ Expand all";
+  toggleAllBrandsBtn.style.display = items.length > 1 ? "" : "none";
+}
+
+toggleAllBrandsBtn.addEventListener("click", () => {
+  const items = brandAccordion.querySelectorAll(".brand-acc-item");
+  const anyOpen = [...items].some(i => i.classList.contains("open"));
+  items.forEach(item => {
+    item.classList.toggle("open", !anyOpen);
+    if(anyOpen) collapsedBrands.add(item.dataset.house); else collapsedBrands.delete(item.dataset.house);
   });
-});
-
-collapseAllBrandsBtn.addEventListener("click", () => {
-  brandAccordion.querySelectorAll(".brand-acc-item").forEach(item => item.classList.remove("open"));
-  openBrands.clear();
+  syncToggleAll();
 });
 
 const searchInput = document.getElementById("searchInput");
@@ -1636,6 +1756,7 @@ function suggestPool(){
   return catItems.filter(f =>
     (activeGender === "All" || f.gender === activeGender) &&
     (activeSeason === "All" || (f.season || []).includes(activeSeason)) &&
+    (activeBrand === "All" || f.house === activeBrand) &&
     (!newFilterActive || f.isNew || f.comingSoon) &&
     (!partialFilterActive || hasAvailablePartial(f)) &&
     (!soonFilterActive || !!f.comingSoon)
@@ -1787,13 +1908,7 @@ function applySuggestion(item){
   pinnedId = item.type === "perfume" ? item.id : null;
   searchClear.style.display = "block";
 
-  if(item.type === "perfume" || item.type === "brand"){
-    openBrands.add(item.house);
-  } else {
-    /* Note / inspired-by: open the matching brands when there are only a few. */
-    const houses = [...new Set(suggestPool().filter(fragranceMatchesSearch).map(f => f.house))];
-    if(houses.length <= 3) houses.forEach(h => openBrands.add(h));
-  }
+  /* All brands are open by default, so a picked suggestion just filters the list. */
   closeSuggestions();
   renderBrandAccordion();
 }
@@ -1874,7 +1989,7 @@ soonFilterToggle.addEventListener("click", () => {
 function updateResetBtn(){
   const btn = document.getElementById("resetFiltersBtn");
   if(!btn) return;
-  const anyActive = activeCategory !== "All" || activeGender !== "All" || activeSeason !== "All" ||
+  const anyActive = activeCategory !== "All" || activeGender !== "All" || activeSeason !== "All" || activeBrand !== "All" ||
     newFilterActive || partialFilterActive || soonFilterActive || !!searchTerm || !!pinnedId || sortSelect.value !== "default";
   btn.hidden = !anyActive;
 }
@@ -1883,6 +1998,7 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   activeCategory = "All";
   activeGender = "All";
   activeSeason = "All";
+  activeBrand = "All";
   newFilterActive = false;
   newFilterToggle.classList.remove("active");
   partialFilterActive = false;
@@ -1898,6 +2014,79 @@ document.getElementById("resetFiltersBtn").addEventListener("click", () => {
   renderPillTabs(categoryTabsEl, categories, activeCategory, CATEGORY_ICONS);
   renderPillTabs(genderTabsEl, genders, activeGender, GENDER_ICONS);
   renderPillTabs(seasonTabsEl, seasons, activeSeason, SEASON_ICONS);
+  renderBrandSelect();
+  renderBrandAccordion();
+});
+
+/* ---------- Consolidated filter panel: toggle, brand select, chips, counts ---------- */
+const filterPanel = document.getElementById("filterPanel");
+const filtersBtn = document.getElementById("filtersBtn");
+const filtersBadge = document.getElementById("filtersBadge");
+const brandSelect = document.getElementById("brandSelect");
+const activeChipsEl = document.getElementById("activeChips");
+const filterDoneBtn = document.getElementById("filterDoneBtn");
+
+function setFilterPanel(open){
+  filterPanel.hidden = !open;
+  filtersBtn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+filtersBtn.addEventListener("click", () => setFilterPanel(filterPanel.hidden));
+filterDoneBtn.addEventListener("click", () => { setFilterPanel(false); scrollToResults(); });
+
+/* Brand list follows the chosen category, so every option has results. */
+function renderBrandSelect(){
+  const pool = activeCategory === "All" ? FRAGRANCES : FRAGRANCES.filter(f => leHouseCategory(f.house) === activeCategory);
+  const houses = [...new Set(pool.map(f => f.house))].sort((a, b) => a.localeCompare(b));
+  if(activeBrand !== "All" && !houses.includes(activeBrand)) activeBrand = "All";
+  brandSelect.innerHTML = `<option value="All">All brands</option>` + houses.map(h => `<option value="${escHTML(h)}">${escHTML(h)}</option>`).join("");
+  brandSelect.value = activeBrand;
+}
+brandSelect.addEventListener("change", () => {
+  activeBrand = brandSelect.value;
+  renderBrandAccordion();
+});
+
+function updateFilterUI(resultCount){
+  /* badge: how many of Category / For / Season / Brand are set */
+  const n = [activeCategory, activeGender, activeSeason, activeBrand].filter(v => v !== "All").length;
+  filtersBadge.textContent = n;
+  filtersBadge.hidden = n === 0;
+
+  /* removable chips for each active filter + Clear all */
+  const chips = [];
+  if(activeCategory !== "All") chips.push(["category", activeCategory]);
+  if(activeGender !== "All") chips.push(["gender", activeGender]);
+  if(activeSeason !== "All") chips.push(["season", activeSeason]);
+  if(activeBrand !== "All") chips.push(["brand", activeBrand]);
+  activeChipsEl.innerHTML = chips.map(([k, v]) =>
+    `<button type="button" class="active-chip" data-clear="${k}" aria-label="Remove filter ${escHTML(v)}">${escHTML(v)} <span aria-hidden="true">✕</span></button>`
+  ).join("") + (chips.length > 1 ? `<button type="button" class="active-chip clear-all" data-clear="all">Clear all</button>` : "");
+  activeChipsEl.hidden = chips.length === 0;
+
+  filterDoneBtn.textContent = `Show ${resultCount} perfume${resultCount === 1 ? "" : "s"}`;
+
+  /* counts on the highlighted quick filters */
+  const setCount = (id, c) => { const el = document.getElementById(id); el.textContent = c; el.hidden = c === 0; };
+  setCount("newCount", FRAGRANCES.filter(f => f.isNew || f.comingSoon).length);
+  setCount("partialCount", FRAGRANCES.filter(hasAvailablePartial).length);
+  setCount("soonCount", FRAGRANCES.filter(f => !!f.comingSoon).length);
+  [["newFilterToggle", newFilterActive], ["partialFilterToggle", partialFilterActive], ["soonFilterToggle", soonFilterActive]]
+    .forEach(([id, on]) => document.getElementById(id).setAttribute("aria-pressed", on ? "true" : "false"));
+}
+
+activeChipsEl.addEventListener("click", (e) => {
+  const chip = e.target.closest(".active-chip");
+  if(!chip) return;
+  const k = chip.dataset.clear;
+  if(k === "all"){ document.getElementById("resetFiltersBtn").click(); return; }
+  if(k === "category") activeCategory = "All";
+  if(k === "gender") activeGender = "All";
+  if(k === "season") activeSeason = "All";
+  if(k === "brand") activeBrand = "All";
+  renderPillTabs(categoryTabsEl, categories, activeCategory, CATEGORY_ICONS);
+  renderPillTabs(genderTabsEl, genders, activeGender, GENDER_ICONS);
+  renderPillTabs(seasonTabsEl, seasons, activeSeason, SEASON_ICONS);
+  renderBrandSelect();
   renderBrandAccordion();
 });
 
@@ -1926,6 +2115,7 @@ window.addEventListener("storage", (e) => {
   if(e.key === LE_WISHLIST_KEY) renderBrandAccordion();
 });
 
+renderBrandSelect();
 renderBrandAccordion();
 renderRecentlyViewed();
 </script>
@@ -1963,7 +2153,7 @@ renderCartBar();
 
 /* ---------- Sheet refresh: re-draw when new prices arrive ---------- */
 window.addEventListener("le-data-updated", () => {
-  try{ updateHeroStat(); renderBrandAccordion(); renderRecentlyViewed(); }catch(e){}
+  try{ updateHeroStat(); renderBrandSelect(); renderBrandAccordion(); renderRecentlyViewed(); }catch(e){}
   renderCartBar();
 });
 </script>
