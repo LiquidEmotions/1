@@ -3081,6 +3081,15 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
   if(here) here.classList.add("active");
   document.body.appendChild(nav);
 
+  /* Tell the page how tall the bar really is (it grows with the phone's safe area), so floating
+     buttons such as Back-to-top always sit clear above it. */
+  function setNavH(){ document.documentElement.style.setProperty("--le-nav-h", nav.offsetHeight + "px"); }
+  setNavH();
+  window.addEventListener("resize", setNavH);
+  window.addEventListener("orientationchange", setNavH);
+  window.addEventListener("load", setNavH);
+  if(window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+
   /* Hide the "0" bubbles; show a count only when there is something in the cart / wishlist. */
   function syncCounts(){
     nav.querySelectorAll(".le-bn-count").forEach(el => {
