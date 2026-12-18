@@ -578,7 +578,9 @@
   .soon-from{text-align:center; font-size:0.8rem; color:var(--parchment-dim); padding:4px 0 2px;}
   .soon-from b{color:var(--parchment); font-weight:600;}
   .card-arrival{font-size:0.72rem; font-weight:600; color:var(--amber-bright); margin-top:4px;}
-  .size-chip.partial{flex:0 0 100%; flex-direction:row; justify-content:center; align-items:baseline; gap:6px; border-style:dashed; border-color:var(--amber-bright); padding:8px 4px;}
+  .size-chip.partial{flex:0 0 100%; min-width:0; box-sizing:border-box; flex-direction:row; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:2px 6px; border-style:dashed; border-color:var(--amber-bright); padding:8px 6px;}
+  .size-chip.partial .chip-tag{flex:0 0 100%; text-align:center; white-space:normal;}
+  .size-chip.partial .chip-size{font-size:0.95rem;}
   .size-chip.partial .chip-tag{font-size:0.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--amber-bright);}
   .size-chip.partial.active .chip-tag{color:var(--ink);}
   .size-chip.sold{opacity:.5; cursor:not-allowed;}
