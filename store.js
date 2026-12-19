@@ -1516,7 +1516,8 @@ FRAGRANCES.forEach(f => {
    (id "set-<theme>", sizes like "3pc-5ml") so the cart, checkout and wishlist code treat it like any
    other priced item. A copy is cached so the cart page can read them straight away. */
 var LE_SETS = [];
-try{ LE_SETS = JSON.parse(localStorage.getItem("le_sets_v1") || "[]"); }catch(e){ LE_SETS = []; }
+var LE_SETS_BANNER = "";
+try{ LE_SETS = JSON.parse(localStorage.getItem("le_sets_v1") || "[]"); LE_SETS_BANNER = localStorage.getItem("le_sets_banner") || ""; }catch(e){ LE_SETS = []; }
 function leIsSetId(id){ return String(id || "").indexOf("set-") === 0; }
 function leFragranceById(id){
   return FRAGRANCES.find(f => f.id === id) || LE_SETS.find(f => f.id === id);
@@ -3074,6 +3075,7 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
     wishlist: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>',
     cart:     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2 11h10.2l2-8H6.6"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
     gallery:  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+    sets:     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3 9h18v-3H3zM12 6v14"/><path d="M12 6c-1-3-4.5-3.2-4.5-1.3C7.5 6 9.5 6 12 6zm0 0c1-3 4.5-3.2 4.5-1.3C16.5 6 14.5 6 12 6z"/></svg>',
     wa:       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.2-4A8 8 0 1 1 9 18.7z"/><path d="M9.3 9.2c.2 2.2 2.4 4.6 5 5.3l1.2-1.1-1.9-1-.8.7c-.9-.4-1.7-1.2-2.1-2.1l.7-.8-1-1.9z"/></svg>'
   };
   const nav = document.createElement("nav");
@@ -3081,6 +3083,7 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
   nav.setAttribute("aria-label", "Quick navigation");
   nav.innerHTML =
     `<a href="${page === "index" ? "#register" : "index.html#register"}" data-p="index">${ic.shop}<span>Shop</span></a>` +
+    `<a href="${page === "index" ? "#discoverySets" : "index.html#discoverySets"}" data-p="sets">${ic.sets}<span>Sets</span></a>` +
     `<a href="wishlist.html" data-p="wishlist">${ic.wishlist}<span>Wishlist</span><b class="le-bn-count" data-wishlist-count data-zero="1">0</b></a>` +
     `<a href="cart.html" data-p="cart">${ic.cart}<span>Cart</span><b class="le-bn-count" data-cart-count data-zero="1">0</b></a>` +
     `<a href="gallery.html" data-p="gallery">${ic.gallery}<span>Gallery</span></a>` +
@@ -3128,7 +3131,7 @@ const LE_SETS_URL = "https://docs.google.com/spreadsheets/d/" + LE_SHEET_ID +
 
 function leParseSets(rows){
   const out = [];
-  rows.slice(1).forEach(r => {
+  rows.slice(1).forEach((r, idx) => {
     const theme = (r[0] || "").trim();
     if(!theme || String(r[10] || "").trim().toUpperCase() === "FALSE") return;
     const pieces = r.slice(1, 6).map(x => (x || "").trim()).filter(Boolean);
@@ -3142,10 +3145,12 @@ function leParseSets(rows){
     out.push({
       id: "set-" + theme.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
       house: "Discovery Set", name: theme, pieces: pieces, prices: prices,
-      color: "#E6CFCB", image: "", isSet: true
+      color: "#E6CFCB", image: "", isSet: true,
+      soldOut: /sold/i.test(r[13] || ""), isNew: /^new$/i.test((r[13] || "").trim()),
+      order: isFinite(parseFloat(r[14])) ? parseFloat(r[14]) : 1000 + idx
     });
   });
-  return out;
+  return out.sort((a, b) => a.order - b.order);
 }
 
 function leFetchSets(){
@@ -3155,6 +3160,8 @@ function leFetchSets(){
       const sets = leParseSets(leParseCsv(t));
       if(!sets.length) return LE_SETS;
       LE_SETS = sets;
+      LE_SETS_BANNER = ((leParseCsv(t)[1] || [])[15] || "").trim();
+      try{ localStorage.setItem("le_sets_banner", LE_SETS_BANNER); }catch(e){}
       try{ localStorage.setItem("le_sets_v1", JSON.stringify(sets)); }catch(e){}
       return sets;
     })

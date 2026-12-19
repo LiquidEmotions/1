@@ -630,6 +630,9 @@
   .ds-card{flex:0 0 78%; max-width:290px; scroll-snap-align:start; border:1px solid var(--line); background:#fff; padding:12px; display:flex; flex-direction:column; gap:8px;}
   .ds-card h3{margin:0; font-size:1.05rem;}
   .ds-free{font-size:.62rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--amber-bright);}
+  .ds-banner{background:var(--parchment); color:#fff; padding:9px 12px; font-size:.85rem; margin:0 0 12px; text-align:center;}
+  .ds-tag{font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; margin-left:6px; border:1px solid var(--amber-bright); color:var(--amber-bright);}
+  .ds-add:disabled{opacity:.5; cursor:default;}
   .ds-list{margin:0; padding-left:18px; font-size:.82rem; line-height:1.45;}
   .ds-list li.off{opacity:.4;}
   .ds-opts{display:flex; gap:6px; flex-wrap:wrap;}
@@ -1248,6 +1251,7 @@
     </a>
     <nav class="links" id="mobileMenu" aria-label="Main">
       <a href="#register">The catalogue</a>
+      <a href="#discoverySets">Discovery Sets</a>
       <a href="#about">Sourcing</a>
       <a href="gallery.html">Gallery</a>
       <a href="gallery.html#reviews">Reviews</a>
@@ -1280,6 +1284,7 @@
 <section id="discoverySets" hidden>
   <div class="wrap">
     <h2>Discovery Sets</h2>
+    <div class="ds-banner" id="dsBanner" hidden></div>
     <p class="ds-sub">Curated sample sets by occasion. Free shipping on every set.</p>
     <div class="ds-row" id="dsRow"></div>
   </div>
@@ -1404,6 +1409,7 @@
         <h4>Quick Links</h4>
         <ul>
           <li><a href="#register">Shop the catalogue</a></li>
+          <li><a href="#discoverySets">Discovery Sets</a></li>
           <li><a href="wishlist.html">Wishlist</a></li>
           <li><a href="cart.html">Cart</a></li>
           <li><a href="gallery.html">Gallery</a></li>
@@ -1447,12 +1453,12 @@
     const el = document.createElement("div"); el.className = "ds-card";
     function draw(){
       const key = n + "pc-" + sz, price = set.prices[key];
-      el.innerHTML = '<span class="ds-free">Free shipping</span><h3>' + set.name + '</h3>' +
+      el.innerHTML = '<span class="ds-free">Free shipping' + (set.isNew ? '<span class="ds-tag">New</span>' : '') + (set.soldOut ? '<span class="ds-tag">Sold out</span>' : '') + '</span><h3>' + set.name + '</h3>' +
         '<ul class="ds-list">' + set.pieces.map((p, i) => '<li' + (i >= n ? ' class="off"' : '') + '>' + p + '</li>').join("") + '</ul>' +
         (counts.length > 1 ? '<div class="ds-opts">' + counts.map(c => '<button type="button" class="ds-opt' + (c === n ? ' active' : '') + '" data-n="' + c + '">' + c + ' perfumes</button>').join("") + '</div>' : '') +
         '<div class="ds-opts">' + sizes.map(z => '<button type="button" class="ds-opt' + (z === sz ? ' active' : '') + '" data-sz="' + z + '">' + z + ' each</button>').join("") + '</div>' +
         '<div class="ds-price">' + (price ? leFormatPrice(price) : 'Not available') + '</div>' +
-        '<button type="button" class="ds-add"' + (price ? '' : ' disabled') + '>Add to cart</button>';
+        '<button type="button" class="ds-add"' + (price && !set.soldOut ? '' : ' disabled') + '>' + (set.soldOut ? 'Sold out' : 'Add to cart') + '</button>';
       el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; if(!set.prices[n + "pc-" + sz]) sz = sizes.find(z => set.prices[n + "pc-" + z]) || sz; draw(); });
       el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { sz = b.dataset.sz; draw(); });
       const add = el.querySelector(".ds-add");
@@ -1462,6 +1468,8 @@
   }
   function show(sets){
     if(!sets || !sets.length) return;
+    const bn = document.getElementById("dsBanner"), bt = (LE_SETS_BANNER || "Discovery Sets: try 3 or 5 perfumes in one set. Free shipping on every set.");
+    bn.textContent = bt; bn.hidden = /^off$/i.test(bt.trim());
     row.innerHTML = ""; sets.forEach(s => row.appendChild(card(s))); sec.hidden = false;
   }
   show(LE_SETS);
