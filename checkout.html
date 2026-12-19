@@ -429,7 +429,7 @@ function calcTotals(){
   const count = leCartCount();
   const subtotal = lines.reduce((s, l) => s + l.lineTotal, 0);
   const zone = SHIPPING_ZONES[currentZone];
-  const hasPartial = lines.some(l => leIsPartial(l.size));   // a partial's price already includes shipping
+  const hasPartial = lines.some(l => leIsPartial(l.size) || leIsSetId(l.id));   // a partial's price already includes shipping
   const shipping = subtotal === 0 ? 0 : ((count >= FREE_SHIP_QTY || hasPartial) ? 0 : zone.flat);
   const base = subtotal + shipping;
   const fee = currentMethod() === "card" ? Math.round(base * CARD_FEE_RATE) : 0;
@@ -468,7 +468,7 @@ function renderSummary(){
   document.getElementById("miniActions").style.display = lines.length ? "flex" : "none";
   const left = FREE_SHIP_QTY - t.count;
   const nudge = document.getElementById("shipNudge");
-  nudge.textContent = t.count === 0 ? "" : (t.lines.some(l => leIsPartial(l.size)) ? "✓ Free shipping with your partial bottle" : left > 0 ? `Add ${left} more for free shipping` : "✓ Free shipping unlocked");
+  nudge.textContent = t.count === 0 ? "" : (t.lines.some(l => leIsPartial(l.size) || leIsSetId(l.id)) ? "✓ Free shipping with your partial or discovery set" : left > 0 ? `Add ${left} more for free shipping` : "✓ Free shipping unlocked");
   nudge.classList.toggle("done", t.count > 0 && left <= 0);
 
   document.getElementById("miniCountLabel").textContent = t.count === 1 ? "1 item" : `${t.count} items`;
