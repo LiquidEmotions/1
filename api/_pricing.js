@@ -56,7 +56,7 @@ async function loadPrices(){
   vm.runInContext(readStoreJs(), ctx, { filename: "store.js" });
   const run = (code) => vm.runInContext(code, ctx);
 
-  const urls = run("({ a: LE_SHEET_URL, b: LE_SHEET_URL_ALT, c: LE_CATALOGUE_URL, p: LE_PARTIALS_URL, min: LE_SHEET_MIN_ROWS })");
+  const urls = run("({ a: LE_SHEET_URL, b: LE_SHEET_URL_ALT, c: LE_CATALOGUE_URL, p: LE_PARTIALS_URL, s: LE_SETS_URL, min: LE_SHEET_MIN_ROWS })");
   let data = null;
   for(const url of [urls.a, urls.b]){
     try{
@@ -77,10 +77,15 @@ async function loadPrices(){
     ctx.__data = data;
     run("leApplySheetData(__data)");
   }
+  /* Discovery sets from the DiscoverySets tab (priced like any other item, ids start with "set-") */
+  try{
+    ctx.__csv = await getText(urls.s);
+    run("LE_SETS = leParseSets(leParseCsv(__csv))");
+  }catch(e){ /* no sets this time: set orders will be asked to review their cart */ }
   /* If the sheet can't be reached, the prices inside store.js are used,
      the same fallback the website uses. */
 
-  const prices = run("Object.fromEntries(FRAGRANCES.map(f => [f.id, Object.assign({}, f.prices)]))");
+  const prices = run("Object.fromEntries(FRAGRANCES.concat(LE_SETS).map(f => [f.id, Object.assign({}, f.prices)]))");
   const maxQty = run("LE_MAX_QTY");
   /* sold or reserved sizes (partials are one-offs, so these must not be bought) */
   const unavailable = run("Object.fromEntries(FRAGRANCES.map(f => [f.id, (f.soldSizes || []).concat(f.heldSizes || [])]))");
@@ -114,7 +119,7 @@ async function priceOrder(items, zone, method){
     }
     subtotal += unit * qty;
     count += qty;
-    if(partial) hasPartial = true;
+    if(partial || String(it.id).indexOf("set-") === 0) hasPartial = true;   // partials and discovery sets ship free
     lines.push({ id: it.id, size: it.size, qty, unit });
   }
 
