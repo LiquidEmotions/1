@@ -3137,7 +3137,7 @@ function leParseSets(rows){
     const pieces = r.slice(1, 6).map(x => (x || "").trim()).filter(Boolean);
     const s1 = (r[11] || "5ml").trim(), s2 = (r[12] || "").trim();
     const prices = {};
-    [[3, 6, s1], [3, 7, s2], [5, 8, s1], [5, 9, s2]].forEach(([n, col, sz]) => {
+    [[3, 6, s1], [3, 7, s2], [pieces.length, 8, s1], [pieces.length, 9, s2]]   /* last two columns = the full set (4 or 5 perfumes) */.forEach(([n, col, sz]) => {
       const v = parseFloat(String(r[col] || "").replace(/[^0-9.]/g, ""));
       if(sz && v > 0 && pieces.length >= n) prices[n + "pc-" + sz] = v;
     });
