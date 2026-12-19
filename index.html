@@ -621,6 +621,23 @@
   }
   .card-fragrantica:hover{color:var(--amber-bright); border-color:var(--amber-bright);}
 
+
+  /* ---------- Discovery sets ---------- */
+  #discoverySets{padding:18px 0 4px;}
+  #discoverySets h2{margin:0 0 2px; font-size:1.25rem;}
+  #discoverySets .ds-sub{margin:0 0 12px; font-size:.85rem; color:var(--parchment-dim);}
+  .ds-row{display:flex; gap:12px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x proximity;}
+  .ds-card{flex:0 0 78%; max-width:290px; scroll-snap-align:start; border:1px solid var(--line); background:#fff; padding:12px; display:flex; flex-direction:column; gap:8px;}
+  .ds-card h3{margin:0; font-size:1.05rem;}
+  .ds-free{font-size:.62rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--amber-bright);}
+  .ds-list{margin:0; padding-left:18px; font-size:.82rem; line-height:1.45;}
+  .ds-list li.off{opacity:.4;}
+  .ds-opts{display:flex; gap:6px; flex-wrap:wrap;}
+  .ds-opt{border:1px solid var(--taupe); background:transparent; color:var(--parchment); padding:5px 10px; font-size:.78rem; cursor:pointer; font-family:inherit;}
+  .ds-opt.active{background:var(--parchment); color:#fff; border-color:var(--parchment);}
+  .ds-price{font-size:1.15rem; font-weight:600;}
+  .ds-add{border:0; background:var(--parchment); color:#fff; padding:9px; font-size:.85rem; cursor:pointer; font-family:inherit;}
+  @media(min-width:760px){.ds-card{flex-basis:260px;}}
   /* ---------- Add to cart / qty stepper (rendered inline by store.js) ---------- */
   .le-card-qty-slot .le-qty-add{
     padding:13px 24px !important;
@@ -1260,6 +1277,14 @@
   </div>
 </section>
 
+<section id="discoverySets" hidden>
+  <div class="wrap">
+    <h2>Discovery Sets</h2>
+    <p class="ds-sub">Curated sample sets by occasion. Free shipping on every set.</p>
+    <div class="ds-row" id="dsRow"></div>
+  </div>
+</section>
+
 <section id="register">
   <div class="wrap">
     <div class="section-head">
@@ -1410,6 +1435,40 @@
 </footer>
 
 <script src="store.js"></script>
+<script>
+/* Discovery sets: cards built from the DiscoverySets sheet tab */
+(function(){
+  const sec = document.getElementById("discoverySets"), row = document.getElementById("dsRow");
+  function card(set){
+    const keys = Object.keys(set.prices);
+    const counts = [...new Set(keys.map(k => parseInt(k, 10)))].sort();
+    const sizes = [...new Set(keys.map(k => k.split("-")[1]))];
+    let n = counts[0], sz = sizes.find(z => set.prices[n + "pc-" + z]) || sizes[0];
+    const el = document.createElement("div"); el.className = "ds-card";
+    function draw(){
+      const key = n + "pc-" + sz, price = set.prices[key];
+      el.innerHTML = '<span class="ds-free">Free shipping</span><h3>' + set.name + '</h3>' +
+        '<ul class="ds-list">' + set.pieces.map((p, i) => '<li' + (i >= n ? ' class="off"' : '') + '>' + p + '</li>').join("") + '</ul>' +
+        (counts.length > 1 ? '<div class="ds-opts">' + counts.map(c => '<button type="button" class="ds-opt' + (c === n ? ' active' : '') + '" data-n="' + c + '">' + c + ' perfumes</button>').join("") + '</div>' : '') +
+        '<div class="ds-opts">' + sizes.map(z => '<button type="button" class="ds-opt' + (z === sz ? ' active' : '') + '" data-sz="' + z + '">' + z + ' each</button>').join("") + '</div>' +
+        '<div class="ds-price">' + (price ? leFormatPrice(price) : 'Not available') + '</div>' +
+        '<button type="button" class="ds-add"' + (price ? '' : ' disabled') + '>Add to cart</button>';
+      el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; if(!set.prices[n + "pc-" + sz]) sz = sizes.find(z => set.prices[n + "pc-" + z]) || sz; draw(); });
+      el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { sz = b.dataset.sz; draw(); });
+      const add = el.querySelector(".ds-add");
+      add.onclick = () => { leAddToCart(set.id, key, 1); add.textContent = "Added \u2713"; setTimeout(() => add.textContent = "Add to cart", 1200); };
+    }
+    draw(); return el;
+  }
+  function show(sets){
+    if(!sets || !sets.length) return;
+    row.innerHTML = ""; sets.forEach(s => row.appendChild(card(s))); sec.hidden = false;
+  }
+  show(LE_SETS);
+  leFetchSets().then(sets => { if(sets !== LE_SETS || !sec.hidden) show(sets); else show(sets); });
+})();
+</script>
+
 <script>
 const FILL_LEVEL = { "3ml": 28, "5ml": 40, "10ml": 62, "20ml": 92, "30ml": 100 };
 

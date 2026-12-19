@@ -1512,8 +1512,14 @@ FRAGRANCES.forEach(f => {
   }
 });
 
+/* Discovery sets live in the sheet's "DiscoverySets" tab. Each one is turned into a pseudo-fragrance
+   (id "set-<theme>", sizes like "3pc-5ml") so the cart, checkout and wishlist code treat it like any
+   other priced item. A copy is cached so the cart page can read them straight away. */
+var LE_SETS = [];
+try{ LE_SETS = JSON.parse(localStorage.getItem("le_sets_v1") || "[]"); }catch(e){ LE_SETS = []; }
+function leIsSetId(id){ return String(id || "").indexOf("set-") === 0; }
 function leFragranceById(id){
-  return FRAGRANCES.find(f => f.id === id);
+  return FRAGRANCES.find(f => f.id === id) || LE_SETS.find(f => f.id === id);
 }
 
 /* ============================================================
@@ -1609,6 +1615,8 @@ function leIsTesterPartial(id, size){
   return !!(f && f.partials && f.partials[size] && f.partials[size].tester);
 }
 function leSizeLabel(size, id){
+  const sm = String(size || "").match(/^(\d)pc-(.+)$/);
+  if(sm) return sm[1] + " perfumes \u00D7 " + sm[2];
   if(!leIsPartial(size)) return size;
   return (leIsTesterPartial(id, size) ? "Tester partial " : "Partial ") + parseInt(size, 10) + "ml";
 }
@@ -1617,7 +1625,7 @@ function leIsHeld(id, size){
   const f = leFragranceById(id);
   return !!(f && f.heldSizes && f.heldSizes.includes(size));
 }
-function leCartHasPartial(){ return leGetCart().some(i => leIsPartial(i.size)); }
+function leCartHasPartial(){ return leGetCart().some(i => leIsPartial(i.size) || leIsSetId(i.id)); }   /* partials and discovery sets ship free */
 const LE_RECENT_LIMIT  = 8;
 
 /* ============================================================
@@ -3108,3 +3116,47 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
     if(!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) nav.classList.remove("le-bn-hide");
   }, 50); });
 })();
+
+
+/* ============================================================
+   Discovery sets from the sheet
+   "DiscoverySets" tab columns: Theme, Perfume 1-5, 3pc size 1, 3pc size 2, 5pc size 1, 5pc size 2,
+   Active (FALSE hides it), then Size 1 / Size 2 labels (e.g. 5ml / 10ml). Blank price = size not offered.
+   ============================================================ */
+const LE_SETS_URL = "https://docs.google.com/spreadsheets/d/" + LE_SHEET_ID +
+  "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent("DiscoverySets");
+
+function leParseSets(rows){
+  const out = [];
+  rows.slice(1).forEach(r => {
+    const theme = (r[0] || "").trim();
+    if(!theme || String(r[10] || "").trim().toUpperCase() === "FALSE") return;
+    const pieces = r.slice(1, 6).map(x => (x || "").trim()).filter(Boolean);
+    const s1 = (r[11] || "5ml").trim(), s2 = (r[12] || "").trim();
+    const prices = {};
+    [[3, 6, s1], [3, 7, s2], [5, 8, s1], [5, 9, s2]].forEach(([n, col, sz]) => {
+      const v = parseFloat(String(r[col] || "").replace(/[^0-9.]/g, ""));
+      if(sz && v > 0 && pieces.length >= n) prices[n + "pc-" + sz] = v;
+    });
+    if(!Object.keys(prices).length) return;
+    out.push({
+      id: "set-" + theme.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+      house: "Discovery Set", name: theme, pieces: pieces, prices: prices,
+      color: "#E6CFCB", image: "", isSet: true
+    });
+  });
+  return out;
+}
+
+function leFetchSets(){
+  return fetch(LE_SETS_URL, { cache: "no-store" })
+    .then(r => r.ok ? r.text() : Promise.reject())
+    .then(t => {
+      const sets = leParseSets(leParseCsv(t));
+      if(!sets.length) return LE_SETS;
+      LE_SETS = sets;
+      try{ localStorage.setItem("le_sets_v1", JSON.stringify(sets)); }catch(e){}
+      return sets;
+    })
+    .catch(() => LE_SETS);
+}
