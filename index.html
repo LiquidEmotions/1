@@ -630,7 +630,7 @@
   .ds-card{flex:0 0 78%; max-width:290px; scroll-snap-align:start; border:1px solid var(--line); background:#fff; padding:12px; display:flex; flex-direction:column; gap:8px;}
   .ds-card h3{margin:0; font-size:1.05rem;}
   .ds-free{font-size:.62rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--amber-bright);}
-  .ds-banner{background:var(--parchment); color:#fff; padding:9px 12px; font-size:.85rem; margin:0 0 12px; text-align:center;}
+  .ds-banner{background:none; color:var(--parchment-dim); padding:0; font-size:.82rem; margin:0 0 10px; text-align:left; font-style:italic;}
   .ds-tag{font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; margin-left:6px; border:1px solid var(--amber-bright); color:var(--amber-bright);}
   .ds-add:disabled{opacity:.5; cursor:default;}
   .ds-list{margin:0; padding-left:18px; font-size:.82rem; line-height:1.45;}
@@ -1285,7 +1285,6 @@
   <div class="wrap">
     <h2>Discovery Sets</h2>
     <div class="ds-banner" id="dsBanner" hidden></div>
-    <p class="ds-sub">Curated sample sets by occasion. Free shipping on every set.</p>
     <div class="ds-row" id="dsRow"></div>
   </div>
 </section>
@@ -1468,7 +1467,7 @@
   }
   function show(sets){
     if(!sets || !sets.length) return;
-    const bn = document.getElementById("dsBanner"), bt = (LE_SETS_BANNER || "Discovery Sets: try 3 or 5 perfumes in one set. Free shipping on every set.");
+    const bn = document.getElementById("dsBanner"), bt = (LE_SETS_BANNER || "Curated for every occasion and season · free shipping");
     bn.textContent = bt; bn.hidden = /^off$/i.test(bt.trim());
     row.innerHTML = ""; sets.forEach(s => row.appendChild(card(s))); sec.hidden = false;
   }
