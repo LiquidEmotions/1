@@ -633,6 +633,7 @@
   .ds-banner{background:none; color:var(--parchment-dim); padding:0; font-size:.82rem; margin:0 0 10px; text-align:left; font-style:italic;}
   .ds-tag{font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; margin-left:6px; border:1px solid var(--amber-bright); color:var(--amber-bright);}
   .ds-add:disabled{opacity:.5; cursor:default;}
+  .ds-msg{display:block; padding:12px 0; font-style:italic; font-size:.88rem; color:var(--parchment-dim); text-decoration:none; border-bottom:1px solid var(--line);}
   .ds-list{margin:0; padding-left:18px; font-size:.82rem; line-height:1.45;}
   .ds-list li.off{opacity:.4;}
   .ds-opts{display:flex; gap:6px; flex-wrap:wrap;}
@@ -1281,13 +1282,7 @@
   </div>
 </section>
 
-<section id="discoverySets" hidden>
-  <div class="wrap">
-    <h2>Discovery Sets</h2>
-    <div class="ds-banner" id="dsBanner" hidden></div>
-    <div class="ds-row" id="dsRow"></div>
-  </div>
-</section>
+<section id="discoverySets"><div class="wrap"><a class="ds-msg" id="dsMsg" href="discovery.html">Discovery Sets: curated for every occasion and season · free shipping →</a></div></section>
 
 <section id="register">
   <div class="wrap">
@@ -1441,38 +1436,10 @@
 
 <script src="store.js"></script>
 <script>
-/* Discovery sets: cards built from the DiscoverySets sheet tab */
 (function(){
-  const sec = document.getElementById("discoverySets"), row = document.getElementById("dsRow");
-  function card(set){
-    const keys = Object.keys(set.prices);
-    const counts = [...new Set(keys.map(k => parseInt(k, 10)))].sort();
-    const sizes = [...new Set(keys.map(k => k.split("-")[1]))];
-    let n = counts[0], sz = sizes.find(z => set.prices[n + "pc-" + z]) || sizes[0];
-    const el = document.createElement("div"); el.className = "ds-card";
-    function draw(){
-      const key = n + "pc-" + sz, price = set.prices[key];
-      el.innerHTML = '<span class="ds-free">Free shipping' + (set.isNew ? '<span class="ds-tag">New</span>' : '') + (set.soldOut ? '<span class="ds-tag">Sold out</span>' : '') + '</span><h3>' + set.name + '</h3>' +
-        '<ul class="ds-list">' + set.pieces.map((p, i) => '<li' + (i >= n ? ' class="off"' : '') + '>' + p + '</li>').join("") + '</ul>' +
-        (counts.length > 1 ? '<div class="ds-opts">' + counts.map(c => '<button type="button" class="ds-opt' + (c === n ? ' active' : '') + '" data-n="' + c + '">' + c + ' perfumes</button>').join("") + '</div>' : '') +
-        '<div class="ds-opts">' + sizes.map(z => '<button type="button" class="ds-opt' + (z === sz ? ' active' : '') + '" data-sz="' + z + '">' + z + ' each</button>').join("") + '</div>' +
-        '<div class="ds-price">' + (price ? leFormatPrice(price) : 'Not available') + '</div>' +
-        '<button type="button" class="ds-add"' + (price && !set.soldOut ? '' : ' disabled') + '>' + (set.soldOut ? 'Sold out' : 'Add to cart') + '</button>';
-      el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; if(!set.prices[n + "pc-" + sz]) sz = sizes.find(z => set.prices[n + "pc-" + z]) || sz; draw(); });
-      el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { sz = b.dataset.sz; draw(); });
-      const add = el.querySelector(".ds-add");
-      add.onclick = () => { leAddToCart(set.id, key, 1); add.textContent = "Added \u2713"; setTimeout(() => add.textContent = "Add to cart", 1200); };
-    }
-    draw(); return el;
-  }
-  function show(sets){
-    if(!sets || !sets.length) return;
-    const bn = document.getElementById("dsBanner"), bt = (LE_SETS_BANNER || "Curated for every occasion and season · free shipping");
-    bn.textContent = bt; bn.hidden = /^off$/i.test(bt.trim());
-    row.innerHTML = ""; sets.forEach(s => row.appendChild(card(s))); sec.hidden = false;
-  }
-  show(LE_SETS);
-  leFetchSets().then(sets => { if(sets !== LE_SETS || !sec.hidden) show(sets); else show(sets); });
+  var a = document.getElementById("dsMsg");
+  function set(){ var t = (LE_SETS_BANNER || "").trim(); if(!t) return; a.hidden = /^off$/i.test(t); if(!a.hidden) a.textContent = t + " \u2192"; }
+  set(); leFetchSets().then(set);
 })();
 </script>
 
