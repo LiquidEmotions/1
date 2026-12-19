@@ -3083,7 +3083,7 @@ const LE_SOON_LINK  = "https://chat.whatsapp.com/BDzNrJFW8PXB9tdmqReyhZ";
   nav.setAttribute("aria-label", "Quick navigation");
   nav.innerHTML =
     `<a href="${page === "index" ? "#register" : "index.html#register"}" data-p="index">${ic.shop}<span>Shop</span></a>` +
-    `<a href="${page === "index" ? "#discoverySets" : "index.html#discoverySets"}" data-p="sets">${ic.sets}<span>Sets</span></a>` +
+    `<a href="discovery.html" data-p="discovery">${ic.sets}<span>Sets</span></a>` +
     `<a href="wishlist.html" data-p="wishlist">${ic.wishlist}<span>Wishlist</span><b class="le-bn-count" data-wishlist-count data-zero="1">0</b></a>` +
     `<a href="cart.html" data-p="cart">${ic.cart}<span>Cart</span><b class="le-bn-count" data-cart-count data-zero="1">0</b></a>` +
     `<a href="gallery.html" data-p="gallery">${ic.gallery}<span>Gallery</span></a>` +

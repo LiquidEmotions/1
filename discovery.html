@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovery Sets — Liquid Emotions</title>
+<meta name="description" content="Curated perfume discovery sets by occasion, 3 or 5 perfumes per set. Free shipping on every set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#FAF6F2; --parchment:#46362F; --parchment-dim:#6F5A4E; --amber-bright:#9C5644; --line:rgba(164,141,132,0.35); --taupe:#A48D84;}
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--ink); color:var(--parchment); font-family:'Source Serif 4',serif; font-size:17px; line-height:1.5; padding-bottom:96px;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 16px;}
+  header{border-bottom:1px solid var(--line); padding:14px 0;}
+  header .wrap{display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .wordmark{font-family:'Fraunces',serif; font-size:1.25rem; color:var(--parchment); text-decoration:none;}
+  header a.back{font-size:.85rem; color:var(--amber-bright); text-decoration:none;}
+  h1{font-family:'Fraunces',serif; font-size:1.7rem; margin:22px 0 4px;}
+  .sub{margin:0 0 14px; font-size:.9rem; color:var(--parchment-dim);}
+  .ds-banner{background:var(--parchment); color:#fff; padding:10px 12px; font-size:.88rem; margin:0 0 14px; text-align:center;}
+  #dsMsg{padding:24px 0; color:var(--parchment-dim); text-align:center;}
+  .ds-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px;}
+  .ds-card{border:1px solid var(--line); background:#fff; padding:14px; display:flex; flex-direction:column; gap:8px;}
+  .ds-card h3{margin:0; font-family:'Fraunces',serif; font-size:1.1rem;}
+  .ds-free{font-size:.62rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--amber-bright);}
+  .ds-tag{font-size:.6rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:1px 6px; margin-left:6px; border:1px solid var(--amber-bright);}
+  .ds-list{margin:0; padding-left:18px; font-size:.85rem; line-height:1.5;}
+  .ds-list li.off{opacity:.4;}
+  .ds-opts{display:flex; gap:6px; flex-wrap:wrap;}
+  .ds-opt{border:1px solid var(--taupe); background:transparent; color:var(--parchment); padding:6px 10px; font-size:.8rem; cursor:pointer; font-family:inherit;}
+  .ds-opt.active{background:var(--parchment); color:#fff; border-color:var(--parchment);}
+  .ds-price{font-size:1.2rem; font-weight:600;}
+  .ds-add{border:0; background:var(--parchment); color:#fff; padding:10px; font-size:.9rem; cursor:pointer; font-family:inherit;}
+  .ds-add:disabled{opacity:.5; cursor:default;}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="wordmark" href="index.html">Liquid Emotions</a><a class="back" href="index.html#register">Shop the catalogue →</a></div></header>
+<main class="wrap">
+  <h1>Discovery Sets</h1>
+  <p class="sub">Curated sample sets by occasion: 3 or 5 perfumes per set. Free shipping on every set.</p>
+  <div class="ds-banner" id="dsBanner" hidden></div>
+  <div id="dsMsg">Loading discovery sets…</div>
+  <div class="ds-grid" id="dsGrid"></div>
+</main>
+<script src="store.js"></script>
+<script>
+(function(){
+  const grid = document.getElementById("dsGrid"), msg = document.getElementById("dsMsg");
+  function card(set){
+    const keys = Object.keys(set.prices);
+    const counts = [...new Set(keys.map(k => parseInt(k, 10)))].sort();
+    const sizes = [...new Set(keys.map(k => k.split("-")[1]))];
+    let n = counts[0], sz = sizes.find(z => set.prices[n + "pc-" + z]) || sizes[0];
+    const el = document.createElement("div"); el.className = "ds-card";
+    function draw(){
+      const key = n + "pc-" + sz, price = set.prices[key];
+      el.innerHTML = '<span class="ds-free">Free shipping' + (set.isNew ? '<span class="ds-tag">New</span>' : '') + (set.soldOut ? '<span class="ds-tag">Sold out</span>' : '') + '</span><h3>' + set.name + '</h3>' +
+        '<ul class="ds-list">' + set.pieces.map((p, i) => '<li' + (i >= n ? ' class="off"' : '') + '>' + p + '</li>').join("") + '</ul>' +
+        (counts.length > 1 ? '<div class="ds-opts">' + counts.map(c => '<button type="button" class="ds-opt' + (c === n ? ' active' : '') + '" data-n="' + c + '">' + c + ' perfumes</button>').join("") + '</div>' : '') +
+        '<div class="ds-opts">' + sizes.map(z => '<button type="button" class="ds-opt' + (z === sz ? ' active' : '') + '" data-sz="' + z + '">' + z + ' each</button>').join("") + '</div>' +
+        '<div class="ds-price">' + (price ? leFormatPrice(price) : 'Not available') + '</div>' +
+        '<button type="button" class="ds-add"' + (price && !set.soldOut ? '' : ' disabled') + '>' + (set.soldOut ? 'Sold out' : 'Add to cart') + '</button>';
+      el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; if(!set.prices[n + "pc-" + sz]) sz = sizes.find(z => set.prices[n + "pc-" + z]) || sz; draw(); });
+      el.querySelectorAll("[data-sz]").forEach(b => b.onclick = () => { sz = b.dataset.sz; draw(); });
+      const add = el.querySelector(".ds-add");
+      add.onclick = () => { leAddToCart(set.id, key, 1); add.textContent = "Added \u2713"; setTimeout(() => add.textContent = "Add to cart", 1200); };
+    }
+    draw(); return el;
+  }
+  function show(sets){
+    if(!sets || !sets.length) return false;
+    const bn = document.getElementById("dsBanner"), bt = LE_SETS_BANNER || "Discovery Sets: try 3 or 5 perfumes in one set. Free shipping on every set.";
+    bn.textContent = bt; bn.hidden = /^off$/i.test(bt.trim());
+    grid.innerHTML = ""; sets.forEach(s => grid.appendChild(card(s))); msg.hidden = true; return true;
+  }
+  show(LE_SETS);
+  leFetchSets().then(sets => {
+    if(!show(sets)){ msg.hidden = false; msg.textContent = "Couldn't load the discovery sets right now. Please refresh, or message us on WhatsApp."; }
+  });
+})();
+</script>
+</body>
+</html>
