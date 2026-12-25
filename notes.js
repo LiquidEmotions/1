@@ -1,39 +1,26 @@
-/* Tap a card's notes to see them as bursting icons. New perfumes work automatically. */
+/* Tap a card's notes to see them as an animated note pyramid. New perfumes work automatically. */
 (()=>{
 // Your own artwork: 'bergamot':'images/notes/bergamot.png'
 const PNG={};
-// First match wins: [words to look for, icon]
+// Colour per note family; first match wins
 const RULES=[
-['cardamom|artemisia|coriander|cypriol|herbal|ambrette|papyrus','🌿'],['hibiscus|gardenia|magnolia','🌺'],['brandy','🥃'],['star anise','⭐'],['snow|ice\\b','❄️'],['roasted nut','🌰'],['rhubarb','🌱'],['myrtyle|myrtle','🫐'],['mineral','🪨|💎'],['aldehyde','✨'],['oriental|aromatic|mystikal','✨'],
-['orange blossom|neroli|jasmine|tuberose|freesia|white flower|floral|frangipani','🌼'],['lily','💮'],['rose|peony','🌹'],['lavender|violet|iris|orris|orchid','🪻|💜'],['geranium|davana|blossom|flower','🌸'],
-['pineapple','🍍'],['green apple|granny','🍏'],['apple','🍎'],['pear\\b','🍐'],['bergamot|lime\\b|petitgrain','🍋‍🟩|🍏'],['lemon|citr|chinotto|verbena','🍋'],['orange|mandarin|tang|grapefruit|pomelo|aperol','🍊'],
-['currant|juniper|berr|raspberry|grape','🫐'],['plum|fig|date','🍇'],['peach|apricot','🍑'],['mango','🥭'],['coconut','🥥'],['watermelon','🍉'],['melon|dragon','🍈'],['cherry','🍒'],
-['vanilla','🍦'],['tonka|almond|praline|nut\\b|bean','🌰'],['nutmeg','🌰'],['caramel|toffee|sugar|candied','🍬'],['chocolate|cacao','🍫'],['honey|benzoin|amber(?!gris|wood)|labdanum|resin','🍯'],['coffee','☕'],['cream|milk|lactonic','🥛'],
-['ginger','🫚|🟤'],['pepper|pimento|chili','🌶️'],['salt','🧂'],['cinnamon|clove|cumin|spice|saffron','🟤'],
-['mint|basil|sage|rosemary|lemongrass|davana|green|leaf|cypress','🌿'],['tea\\b','🍵'],['moss|patchouli|vetiver','🍃'],
-['wood|cedar|sandal|oud|agar|birch|cashmer|guaiac|drywood','🪵'],['incense|olibanum|frankincense|bakhoor|opoponax|elemi|smok','💨'],
-['marine|water|aquatic|ozon|sea','🌊'],['musk|ambroxan|powder|hedione|iso e','☁️'],['ambergris','🐚'],['leather|suede|animal','👜'],['tobacco','🍂'],['whisk|bourbon|rum|cognac','🥃'],['metal|crystal','💎']];
-
-const test=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-test.canvas.width=test.canvas.height=20;test.font='16px serif';test.textBaseline='top';
-function supported(e){ // older phones lack some emoji
-  test.clearRect(0,0,20,20);test.fillText(e,0,0);
-  return test.measureText(e).width<24 && test.getImageData(0,0,20,20).data.some((v,i)=>i%4==3&&v);
-}
-function iconFor(n){
-  const r=RULES.find(([w])=>new RegExp('\\b(?:'+w+')','i').test(n))
-        ||RULES.find(([w])=>new RegExp(w,'i').test(n));
-  if(!r)return '💧';
-  return r[1].split('|').find(supported)||'💧';
-}
+['orange blossom|neroli|jasmine|tuberose|lily|gardenia|freesia|white|magnolia|aldehyde','#e9e1cc'],['rose|peony|geranium|hibiscus','#b4566a'],['lavender|violet|iris|orris|orchid|davana|plum|fig','#83709f'],
+['green|apple|pear\\b|lime\\b|bergamot|mint|basil|sage|rosemary|lemongrass|herb|artemisia|cardamom|coriander|cypress|petitgrain|melon|rhubarb','#8fa36b'],
+['lemon|citr|pineapple|mango|chinotto|verbena','#d8b84e'],['orange|mandarin|tang|grapefruit|peach|apricot|saffron|pomelo|aperol','#cc7c3e'],
+['currant|berr|raspberry|cherry|watermelon|pepper|pimento','#9e3f45'],['marine|water|aquatic|ozon|sea|snow|ice\\b|mineral|metal|crystal|juniper','#7197a8'],
+['vanilla|tonka|almond|praline|cream|milk|coconut|sugar|salt','#d9c29a'],['amber(?!gris|wood)|honey|benzoin|caramel|toffee|labdanum|resin|whisk|bourbon|brandy|rum','#b7802f'],
+['wood|cedar|sandal|oud|agar|birch|cashmer|guaiac|leather|suede|tobacco|cinnamon|nutmeg|clove|cumin|spice|chocolate|cacao|coffee','#86583a'],
+['moss|patchouli|vetiver|tea\\b|leaf','#5f7254'],['musk|ambroxan|ambergris|powder|incense|olibanum|bakhoor|elemi|smok','#aaa49a']];
+const colourFor=n=>(RULES.find(([w])=>new RegExp('\\b(?:'+w+')','i').test(n))||RULES.find(([w])=>new RegExp(w,'i').test(n))||[0,'#c2a46d'])[1];
 
 const css=document.createElement('style');
 css.textContent=`.notes{cursor:pointer}
-#nb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-#nb>div{background:#f7e7b4;color:#3b2415;width:100%;max-width:440px;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 12px calc(20px + env(safe-area-inset-bottom));text-align:center}
-#nb h4{margin:12px 0 4px;text-align:left}
-#nb .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.75rem}
-#nb canvas{width:100%;aspect-ratio:1;display:block}
+#nb{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+#nb>div{background:#15110e;color:#eee6d6;border-top:1px solid #a88a55;font-family:Georgia,serif;width:100%;max-width:440px;max-height:85%;overflow:auto;border-radius:18px 18px 0 0;padding:16px 12px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#nb h3{font-weight:400;letter-spacing:.04em}
+#nb h4{margin:18px 0 10px;text-align:left;font-weight:400;font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:#a88a55;border-bottom:1px solid #a88a5544;padding-bottom:6px}
+#nb .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:.72rem;line-height:1.3}
+#nb canvas{width:72px;max-width:100%;aspect-ratio:1;display:block;margin:0 auto 2px}
 #nb button{float:right;border:0;background:none;font-size:1.6rem;color:inherit}`;
 document.head.append(css);
 
@@ -60,15 +47,18 @@ function open(card){
             it.dots.push([x,y,Math.cos(a)*r,Math.sin(a)*r,`rgba(${d[i]},${d[i+1]},${d[i+2]},${d[i+3]/255})`])}}
         draw(it,0);
       };
-      const emoji=()=>{ic.font='88px serif';ic.textAlign='center';ic.textBaseline='middle';ic.fillText(iconFor(name),S/2,S/2+5);prep()};
+      const orb=()=>{const col=colourFor(name),g=ic.createRadialGradient(62,58,4,80,80,52);
+        g.addColorStop(0,'#fff6e6');g.addColorStop(.35,col);g.addColorStop(1,'#2a211a');
+        ic.fillStyle=g;ic.beginPath();ic.arc(S/2,S/2,48,0,7);ic.fill();
+        ic.strokeStyle='#a88a55';ic.lineWidth=3;ic.beginPath();ic.arc(S/2,S/2,56,0,7);ic.stroke();prep()};
       const src=PNG[name.toLowerCase()];
-      if(src){const im=new Image();im.onload=()=>{ic.drawImage(im,30,30,100,100);prep()};im.onerror=emoji;im.src=src}else emoji();
+      if(src){const im=new Image();im.onload=()=>{ic.drawImage(im,20,20,120,120);prep()};im.onerror=orb;im.src=src}else orb();
       c.onclick=()=>it.start=performance.now();
     });
   });
   let next=0,frame;
   const timer=matchMedia('(prefers-reduced-motion:reduce)').matches?0:
-    setInterval(()=>{if(items.length)items[next++%items.length].start=performance.now()},600);
+    setInterval(()=>{if(items.length)items[next++%items.length].start=performance.now()},900);
   (function loop(now){
     for(const it of items)if(it.start){const t=Math.min(Math.max(now-it.start,0)/1300,1);draw(it,t<1?Math.sin(Math.PI*t):0);if(t==1)it.start=0}
     frame=requestAnimationFrame(loop);
