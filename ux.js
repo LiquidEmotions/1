@@ -10,7 +10,7 @@ document.head.append(el('style','',`
 .ux-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px}
 .ux-btn{border:1px solid var(--amber-bright);background:none;color:var(--amber-bright);border-radius:99px;padding:8px 16px;font:inherit;font-size:.85rem;cursor:pointer}
 .ux-steps{text-align:center;font-size:.8rem;color:var(--parchment-dim);padding:0 14px 10px}
-.ux-find{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;background:var(--ink);box-shadow:0 4px 14px #0003}
+.ux-find{position:fixed;right:14px;top:calc(100px + env(safe-area-inset-top));z-index:900;background:var(--ink);box-shadow:0 4px 14px #0003}
 .ux-ov{position:fixed;inset:0;z-index:950;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .ux-ov>div{background:var(--ink);color:var(--parchment);width:100%;max-width:480px;max-height:80%;overflow:auto;padding:20px;border-radius:16px 16px 0 0}
 .ux-row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;cursor:pointer}`));
@@ -31,17 +31,17 @@ function polish(){
     $$('.size-chip:not(.partial):not(.sold)',c).forEach(ch=>{
       const f=leFragranceById(c.dataset.id),s=ch.dataset.size,v=f&&f.prices[s]/parseInt(s);
       if(v){count++;if(v<low){low=v;best=ch}}});
-    if(best&&count>1){best.classList.add('ux-best');best.title='Best value per ml';el('div','ux-key','Underlined size = best value per ml',$('.size-picker',c))}
+    if(best&&count>1){best.classList.add('ux-best');best.title='Best value per ml';0}
   });
 }
 new MutationObserver(polish).observe(document.body,{childList:true,subtree:true});polish();
 
 function sheet(title){
   const o=el('div','ux-ov','',document.body),b=el('div','','',o);
-  const x=el('button','ux-btn','Close',b);x.style.float='right';x.onclick=()=>o.remove();
+  const x=el('button','ux-btn','Close',b);x.style.cssText='float:right;position:sticky;top:0;background:var(--ink)';x.onclick=()=>o.remove();
   o.onclick=e=>{if(e.target===o)o.remove()};el('h3','',title,b);return {o,b};
 }
-const avail=()=>LE_ALL_FRAGRANCES.filter(f=>!f.soldOut&&!f.comingSoon);
+const avail=()=>LE_ALL_FRAGRANCES.filter(f=>!f.hidden&&!f.soldOut&&!f.comingSoon&&Object.keys(f.prices).some(s=>!leIsSoldOut(f.id,s)));
 const from=f=>Math.min(...Object.keys(f.prices).filter(s=>!/-P$/.test(s)&&!leIsSoldOut(f.id,s)).map(s=>f.prices[s]));
 const notes=f=>Object.values(f.notes).join(' ').toLowerCase();
 const inSeason=(f,s)=>[].concat(f.season||[]).includes(s);
@@ -76,7 +76,7 @@ if(search){
   chip('Date night',()=>list('Date night (warm notes)',f=>WARM.test(notes(f))));
   chip('Under ₹300',()=>list('Starts under ₹300',f=>from(f)<300));
   const ship=typeof LE_SHIP_ACTIVE!=='undefined'&&LE_SHIP_ACTIVE?'Next shipping date: '+LE_SHIP_DATE:'Dispatch within 48 hours';
-  bar.after(el('div','ux-steps','1. Add to cart → 2. Pay → 3. '+ship));
+  bar.after(el('div','ux-steps','1. Add to cart → 2. Pay → 3. '+ship+' · Underlined size = best value per ml'));
   const fab=el('button','ux-btn ux-find','Search',document.body);fab.hidden=true;
   fab.onclick=()=>{search.scrollIntoView({block:'center'});search.focus({preventScroll:true})};
   addEventListener('scroll',()=>fab.hidden=search.getBoundingClientRect().bottom>0,{passive:true});
