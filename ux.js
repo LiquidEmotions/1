@@ -41,7 +41,7 @@ function sheet(title){
   const x=el('button','ux-btn','Close',b);x.style.cssText='float:right;position:sticky;top:0;background:var(--ink)';x.onclick=()=>o.remove();
   o.onclick=e=>{if(e.target===o)o.remove()};el('h3','',title,b);return {o,b};
 }
-const avail=()=>LE_ALL_FRAGRANCES.filter(f=>!f.hidden&&!f.soldOut&&!f.comingSoon&&Object.keys(f.prices).some(s=>!leIsSoldOut(f.id,s)));
+const avail=()=>FRAGRANCES.filter(f=>!f.hidden&&!f.soldOut&&!f.comingSoon&&Object.keys(f.prices).some(s=>!leIsSoldOut(f.id,s)));
 const from=f=>Math.min(...Object.keys(f.prices).filter(s=>!/-P$/.test(s)&&!leIsSoldOut(f.id,s)).map(s=>f.prices[s]));
 const notes=f=>Object.values(f.notes).join(' ').toLowerCase();
 const inSeason=(f,s)=>[].concat(f.season||[]).includes(s);
