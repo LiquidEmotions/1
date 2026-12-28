@@ -532,13 +532,15 @@ async function sendOrderToSheet(payload, tries){
 
 function orderPayload(snap, extra){
   const c = snap.customer;
+  const ref = typeof leGetRef === "function" ? leGetRef() : "";
   return Object.assign({
     action: "save",
     method: snap.method === "card" ? "Card" : "UPI",
     name: c.name, phone: c.phone, email: c.email,
     addr: c.addr, city: c.city, state: c.state, pin: c.pin, country: c.country,
     items: orderItemsText(snap),
-    subtotal: snap.subtotal, shipping: snap.shipping, total: snap.total
+    subtotal: snap.subtotal, shipping: snap.shipping, total: snap.total,
+    ...(ref ? { ref } : {})
   }, extra);
 }
 
@@ -585,6 +587,8 @@ function buildWhatsAppMessage(id, s, pay){
     rows.push(`Total paid: ${currency(pay.paid)}`);
   }
   if(!pay.upi) rows.push(`Payment ID: ${pay.paymentId}`);
+  const ref = typeof leGetRef === "function" ? leGetRef() : "";
+  if(ref) rows.push(`Referral: ${ref}`);
   return rows.join("\n");
 }
 
@@ -884,7 +888,8 @@ document.getElementById("checkoutForm").addEventListener("submit", async (e) => 
       zone: currentZone,
       method,
       expectedTotal: t.total,
-      customer: snap.customer
+      customer: snap.customer,
+      ref: typeof leGetRef === "function" ? leGetRef() : ""
     });
     if(r.status === 409){
       showPayError("Prices were just updated. Reloading so you can review your total.");

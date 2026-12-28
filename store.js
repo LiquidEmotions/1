@@ -1698,6 +1698,19 @@ function leUpdateQty(id, size, qty){
   leSetCart(cart);
 }
 
+/* Referral tracking (?ref=... or ?utm_source=...) */
+const LE_REF_KEY = "le_ref_v1";
+function leGetRef(){
+  try{ return localStorage.getItem(LE_REF_KEY) || ""; }catch(e){ return ""; }
+}
+(function leCaptureRef(){
+  if(typeof window === "undefined" || !window.location) return;
+  try{
+    const ref = new URLSearchParams(window.location.search).get("ref") || new URLSearchParams(window.location.search).get("utm_source");
+    if(ref) localStorage.setItem(LE_REF_KEY, String(ref).trim().slice(0, 64));
+  }catch(e){}
+})();
+
 function leUpdateSize(id, oldSize, newSize){
   if(leIsPartial(oldSize) !== leIsPartial(newSize)) return;   // a partial can't be swapped for a decant size
   const cart = leGetCart();

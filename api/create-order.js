@@ -53,6 +53,7 @@ module.exports = async (req, res) => {
           base_paise: String(price.base * 100),
           fee_paise: String(price.fee * 100),
           items: summary,
+          ...(body.ref ? { ref: clip(body.ref, 64) } : {}),
           ...customerNotes
         }
       })

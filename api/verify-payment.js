@@ -85,6 +85,22 @@ module.exports = async (req, res) => {
     }
     if(notesChanged) await rz("PATCH", `/orders/${orderId}`, { notes });
 
+    /* 5. Optional conversion callback when referred by a partner (e.g. FragSeeker) */
+    if(notes.ref && process.env.REFERRAL_WEBHOOK_URL){
+      fetch(process.env.REFERRAL_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "order_paid",
+          ref: notes.ref,
+          orderNumber,
+          paymentId,
+          amountPaise: payment.amount - refundedPaise,
+          items: notes.items || ""
+        })
+      }).catch(() => {});
+    }
+
     return res.status(200).json({
       ok: true,
       orderNumber,
