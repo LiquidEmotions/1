@@ -1142,6 +1142,17 @@
     .size-hint{padding:9px 8px; font-size:0.8rem;}
     .brand-acc-header{padding-top:14px; padding-bottom:14px;}
   }
+  /* ---------- Compact footer on phones ---------- */
+  @media (max-width:700px){
+    footer{padding:22px 0 18px;}
+    .footer-cols{gap:18px; margin-bottom:16px;}
+    .footer-col h4{margin-bottom:8px;}
+    .footer-col:first-child{display:none;}
+    .footer-col ul{display:grid; grid-template-columns:1fr 1fr; gap:0 16px;}
+    .footer-col li a{display:block; padding:7px 0;}
+    .footer-col .ship-line{line-height:1.5; padding:2px 0;}
+    .footer-bottom{padding-top:12px; gap:2px;}
+  }
 </style>
 </head>
 <body>
@@ -2237,7 +2248,7 @@ function renderRecentlyViewed(){
   section.style.display = "block";
   rvGrid.innerHTML = items.map(f => `
     <div class="rv-card" data-id="${f.id}">
-      <div class="rv-swatch" style="${f.image ? `background-image:url('${f.image}');background-size:cover;background-repeat:no-repeat;background-position:center;` : `background:${f.color};`}"></div>
+      <div class="rv-swatch" style="${f.image ? `background-image:url('${f.image}');background-size:contain;background-repeat:no-repeat;background-position:center;background-origin:content-box;padding:8px;background-color:#fff;` : `background:${f.color};`}"></div>
       <div class="rv-house mono">${f.house}</div>
       <div class="rv-name">${f.name}</div>
     </div>
