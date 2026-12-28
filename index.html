@@ -1145,7 +1145,13 @@
   /* ---------- Compact footer on phones ---------- */
   @media (max-width:700px){
     footer{padding:22px 0 18px;}
-    .footer-cols{gap:18px; margin-bottom:16px;}
+    .footer-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:18px 12px; margin-bottom:16px;}
+    .footer-col:nth-child(2){grid-column:1 / -1;}
+    .footer-col:nth-child(n+3) .ship-line{font-size:0.74rem; gap:5px;}
+    .footer-col:nth-child(n+3) .ship-line > *{min-width:0; overflow-wrap:anywhere;}
+    .recently-viewed{padding-bottom:24px;}
+    .rv-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; overflow:visible;}
+    .rv-card{width:auto; min-width:0;}
     .footer-col h4{margin-bottom:8px;}
     .footer-col:first-child{display:none;}
     .footer-col ul{display:grid; grid-template-columns:1fr 1fr; gap:0 16px;}
@@ -1429,6 +1435,7 @@
         <div class="ship-line">🚚 <span>Delhi NCR: ₹55</span></div>
         <div class="ship-line">🚚 <span>Rest of India: ₹75</span></div>
         <div class="ship-line">✨ <span>Free shipping on 4 or more decants (any size)</span></div>
+        <div class="ship-line">📦 <span>Ships within 48 hours</span></div>
       </div>
       <div class="footer-col">
         <h4>Contact Us</h4>
