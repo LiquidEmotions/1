@@ -2226,6 +2226,7 @@ function leOpenProductModal(id){
             <span style="display:flex;gap:10px;align-items:center;">
               <span>${leSizeLabel(sz, f.id)}</span>
               <span style="font-weight:600;${leIsSoldOut(f.id, sz) && !f.comingSoon ? "text-decoration:line-through;opacity:.55;" : ""}">${leFormatPrice(f.prices[sz])}</span>
+              ${leWasPrice(f, sz) ? `<s style="font-size:12px;color:#6F5A4E;">${leFormatPrice(leWasPrice(f, sz))}</s><span style="font-size:11px;font-weight:700;color:#2E7D4F;">Price drop</span>` : ""}
               ${leIsPartial(sz) ? `<span style="font-size:11px;color:#6F5A4E;">${f.partials && f.partials[sz] && f.partials[sz].tester ? `<span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid #A48D84;border-radius:4px;padding:1px 5px;">Tester</span> ` : ""}one bottle · packaging &amp; shipping included${f.partials && f.partials[sz] && f.partials[sz].box ? " · with box" : ""}</span>` : ""}
             </span>
             <span class="le-modal-qty-slot" data-size="${sz}"></span>
@@ -2691,6 +2692,45 @@ function leFetchPartials(){
     .catch(() => fallback());
 }
 
+/* ============================================================
+   Price drops
+   The "PriceDrops" tab (Brand, Perfume, Size, Was, Now, Dropped on) is
+   filled by the sheet's own script (price-drops.gs). A drop shows for
+   LE_DROP_DAYS days, and only while the price still equals "Now".
+   ============================================================ */
+const LE_DROP_DAYS = 14;
+const LE_DROPS_URL = "https://docs.google.com/spreadsheets/d/" + LE_SHEET_ID +
+  "/gviz/tq?tqx=out:csv&headers=1&sheet=PriceDrops";
+
+function leParseDropRows(csvRows){
+  const head = (csvRows[0] || []).map(c => String(c || "").trim().toLowerCase());
+  const col = k => head.indexOf(k);
+  const cols = ["brand", "perfume", "size", "was", "now", "dropped on"].map(col);
+  if(cols.some(c => c < 0)) return [];   // tab missing: Google returns another tab instead
+  const [b, p, s, w, n, d] = cols;
+  const num = t => parseFloat(String(t || "").replace(/[₹,\s]/g, ""));
+  return csvRows.slice(1).map(r => ({
+    brand: (r[b] || "").trim(), name: (r[p] || "").trim(), size: (r[s] || "").trim(),
+    was: num(r[w]), now: num(r[n]), date: leParseAddedDate(r[d])
+  })).filter(x => x.brand && x.name && x.was > x.now && x.date);
+}
+
+function leFetchDrops(){
+  return fetch(LE_DROPS_URL, { cache: "no-store" })
+    .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(t => leParseDropRows(leParseCsv(t)))
+    .catch(() => []);
+}
+
+/* The old price for a size, or 0 if there is no live drop. */
+function leWasPrice(f, size){
+  const d = f && f.drops && f.drops[size];
+  if(!d || d.now !== f.prices[size] || leIsSoldOut(f.id, size)) return 0;
+  const age = (Date.now() - new Date(d.date + "T00:00:00").getTime()) / 86400000;
+  return age < LE_DROP_DAYS ? d.was : 0;
+}
+function leHasDrop(f){ return Object.keys(f.prices).some(sz => leWasPrice(f, sz)); }
+
 function leApplySheetData(data){
   const unmatched = [];
   const present = new Set();
@@ -2724,6 +2764,8 @@ function leApplySheetData(data){
         Object.defineProperty(f, "isNew", { get(){ return leComputeIsNew(f.newSince); }, enumerable: true, configurable: true });
       }
     }
+    f.drops = {};
+    (data.drops || []).filter(d => leSheetMatches(f, d)).forEach(d => { f.drops[d.size] = d; });
     f.partials = {};
     /* Partial bottles for this perfume, from the "Partials" tab. Their own Status decides
        whether they can be bought, independent of the decant sizes. */
@@ -2761,7 +2803,7 @@ function leApplySheetData(data){
 
 function leSheetSnapshot(){
   const o = {};
-  LE_ALL_FRAGRANCES.forEach(f => { o[f.id] = JSON.stringify(f.prices) + JSON.stringify(f.soldSizes || []) + JSON.stringify(f.heldSizes || []) + JSON.stringify(f.partials || {}) + (f.comingSoon ? "|soon:" + (f.arrival || "") : "") + (FRAGRANCES.includes(f) ? "|shown" : "|hidden"); });
+  LE_ALL_FRAGRANCES.forEach(f => { o[f.id] = JSON.stringify(f.prices) + JSON.stringify(f.soldSizes || []) + JSON.stringify(f.heldSizes || []) + JSON.stringify(f.partials || {}) + JSON.stringify(f.drops || {}) + (f.comingSoon ? "|soon:" + (f.arrival || "") : "") + (FRAGRANCES.includes(f) ? "|shown" : "|hidden"); });
   return o;
 }
 
@@ -2819,7 +2861,8 @@ function leSyncSheet(){
       .then(text => {
         const data = leParseSheetRows(leParseCsv(text));
         if(data.rows.length < LE_SHEET_MIN_ROWS) throw new Error("only " + data.rows.length + " usable rows (header row not found?)");
-        return Promise.all([leFetchCatalogue(), leFetchPartials()]).then(([catalogue, partials]) => {
+        return Promise.all([leFetchCatalogue(), leFetchPartials(), leFetchDrops()]).then(([catalogue, partials, drops]) => {
+          data.drops = drops;
           data.catalogue = catalogue;
           data.partials = partials || [];
           const before = leSheetSnapshot();
