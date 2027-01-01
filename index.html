@@ -1000,6 +1000,11 @@
   .quick-pill:hover{background:rgba(156,86,68,0.16);}
   .quick-pill.active{background:var(--amber-bright); color:var(--ink); box-shadow:0 2px 10px rgba(156,86,68,0.35);}
   .quick-partial{border-style:dashed;}
+  .quick-pill.quick-drop[hidden]{display:none;}
+  .quick-drop{border-color:#2E7D4F; color:#2E7D4F;}
+  .quick-drop.active{background:#2E7D4F; border-color:#2E7D4F; color:#fff;}
+  .quick-drop .q-count{background:#2E7D4F;}
+  .quick-drop.active .q-count{background:#fff; color:#2E7D4F;}
   .quick-soon{border-color:#B8821F; color:#8A5F10; background:rgba(232,185,60,0.16);}
   .quick-soon:hover{background:rgba(232,185,60,0.28);}
   .quick-soon.active{background:#B8821F; border-color:#B8821F; color:#fff; box-shadow:0 2px 10px rgba(184,130,31,0.4);}
@@ -1345,6 +1350,7 @@
       <button class="quick-pill quick-new" id="newFilterToggle" type="button" aria-pressed="false">✨ New<span class="q-count" id="newCount" hidden></span></button>
       <button class="quick-pill quick-partial" id="partialFilterToggle" type="button" aria-pressed="false">◐ Partials<span class="q-count" id="partialCount" hidden></span></button>
       <button class="quick-pill quick-soon" id="soonFilterToggle" type="button" aria-pressed="false">⏳ Coming soon<span class="q-count" id="soonCount" hidden></span></button>
+      <button class="quick-pill quick-drop" id="dropFilterToggle" type="button" aria-pressed="false" hidden>↓ Price drop<span class="q-count" id="dropCount" hidden></span></button>
       <button class="expand-toggle-btn" id="toggleAllBrandsBtn" type="button">☰ Collapse all</button>
     </div>
 
@@ -1725,6 +1731,13 @@ const partialFilterToggle = document.getElementById("partialFilterToggle");
 let partialFilterActive = false;
 const soonFilterToggle = document.getElementById("soonFilterToggle");
 let soonFilterActive = false;
+const dropFilterToggle = document.getElementById("dropFilterToggle");
+let dropFilterActive = false;
+function hasLiveDrop(f){ return !f.soldOut && leHasDrop(f); }
+function clearDropFilter(){
+  dropFilterActive = false;
+  dropFilterToggle.classList.remove("active");
+}
 /* A perfume has a partial bottle you can still buy (not sold out or reserved). */
 function hasAvailablePartial(f){
   return Object.keys(f.prices || {}).some(sz => leIsPartial(sz) && !leIsSoldOut(f.id, sz));
@@ -1746,7 +1759,7 @@ function scrollToResults(){
 
 function filterSignature(){
   const sel = FILTER_GROUPS.map(g => [...SEL[g.key]].sort().join(",")).join("|");
-  return [sel, newFilterActive, partialFilterActive, soonFilterActive, searchTerm, pinnedId].join("#");
+  return [sel, newFilterActive, partialFilterActive, soonFilterActive, dropFilterActive, searchTerm, pinnedId].join("#");
 }
 
 /* One place decides whether a perfume passes every active filter.
@@ -1760,6 +1773,7 @@ function matchesFilters(f, opts){
   if(newFilterActive && !(f.isNew || f.comingSoon)) return false;
   if(partialFilterActive && !hasAvailablePartial(f)) return false;
   if(soonFilterActive && !f.comingSoon) return false;
+  if(dropFilterActive && !hasLiveDrop(f)) return false;
   if(!opts.noSearch && !fragranceMatchesSearch(f)) return false;
   return true;
 }
@@ -2072,6 +2086,7 @@ newFilterToggle.addEventListener("click", () => {
   newFilterActive = !newFilterActive;
   newFilterToggle.classList.toggle("active", newFilterActive);
   if(newFilterActive){            // New, Partials and Coming soon are mutually exclusive
+    clearDropFilter();
     partialFilterActive = false;
     partialFilterToggle.classList.remove("active");
     soonFilterActive = false;
@@ -2085,6 +2100,7 @@ partialFilterToggle.addEventListener("click", () => {
   partialFilterActive = !partialFilterActive;
   partialFilterToggle.classList.toggle("active", partialFilterActive);
   if(partialFilterActive){        // New, Partials and Coming soon are mutually exclusive
+    clearDropFilter();
     newFilterActive = false;
     newFilterToggle.classList.remove("active");
     soonFilterActive = false;
@@ -2098,6 +2114,7 @@ soonFilterToggle.addEventListener("click", () => {
   soonFilterActive = !soonFilterActive;
   soonFilterToggle.classList.toggle("active", soonFilterActive);
   if(soonFilterActive){           // New, Partials and Coming soon are mutually exclusive
+    clearDropFilter();
     newFilterActive = false;
     newFilterToggle.classList.remove("active");
     partialFilterActive = false;
@@ -2108,11 +2125,23 @@ soonFilterToggle.addEventListener("click", () => {
 });
 
 /* ---------- Reset helpers ---------- */
+dropFilterToggle.addEventListener("click", () => {
+  dropFilterActive = !dropFilterActive;
+  dropFilterToggle.classList.toggle("active", dropFilterActive);
+  if(dropFilterActive){
+    newFilterActive = partialFilterActive = soonFilterActive = false;
+    [newFilterToggle, partialFilterToggle, soonFilterToggle].forEach(b => b.classList.remove("active"));
+  }
+  renderBrandAccordion();
+  scrollToResults();
+});
+
 function clearGroups(){
   FILTER_GROUPS.forEach(g => SEL[g.key].clear());
 }
 function resetAll(){
   clearGroups();
+  clearDropFilter();
   newFilterActive = false;
   newFilterToggle.classList.remove("active");
   partialFilterActive = false;
@@ -2246,7 +2275,10 @@ function updateFilterUI(resultCount){
   setCount("newCount", FRAGRANCES.filter(f => f.isNew || f.comingSoon).length);
   setCount("partialCount", FRAGRANCES.filter(hasAvailablePartial).length);
   setCount("soonCount", FRAGRANCES.filter(f => !!f.comingSoon).length);
-  [["newFilterToggle", newFilterActive], ["partialFilterToggle", partialFilterActive], ["soonFilterToggle", soonFilterActive]]
+  const drops = FRAGRANCES.filter(hasLiveDrop).length;
+  setCount("dropCount", drops);
+  dropFilterToggle.hidden = drops === 0 && !dropFilterActive;
+  [["dropFilterToggle", dropFilterActive], ["newFilterToggle", newFilterActive], ["partialFilterToggle", partialFilterActive], ["soonFilterToggle", soonFilterActive]]
     .forEach(([id, on]) => document.getElementById(id).setAttribute("aria-pressed", on ? "true" : "false"));
 }
 
